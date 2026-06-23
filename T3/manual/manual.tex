@@ -1,0 +1,1692 @@
+%=======================================================================
+%  MANUAL DE ESTUDIO
+%  Reducción de Varianza, Comparación de Configuraciones y
+%  Optimización en Simulación de Sistemas Estocásticos
+%  Compilar con: pdflatex (dos veces, para el índice)
+%=======================================================================
+\documentclass[11pt,a4paper]{report}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[main=spanish,provide=*]{babel}
+\usepackage{amsmath,amssymb,mathtools,amsthm}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs,array,multirow}
+\usepackage{enumitem}
+\usepackage[a4paper,margin=2.5cm,headheight=14pt]{geometry}
+\usepackage[expansion=false,protrusion=true]{microtype}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage[colorlinks=true,linkcolor=azulp,citecolor=verdep,urlcolor=rojop]{hyperref}
+
+%---------------------------------------------------------------- colores
+\definecolor{azulp}{RGB}{23,64,122}
+\definecolor{azulclaro}{RGB}{52,118,196}
+\definecolor{verdep}{RGB}{20,110,80}
+\definecolor{rojop}{RGB}{168,42,42}
+\definecolor{naranjap}{RGB}{196,120,20}
+\definecolor{grisf}{RGB}{90,90,90}
+
+%---------------------------------------------------------------- títulos
+\titleformat{\chapter}[display]
+  {\normalfont\sffamily\bfseries\color{azulp}}
+  {\filright\Large\color{grisf}\MakeUppercase{\chaptertitlename}\ \thechapter}
+  {4pt}{\Huge}
+\titleformat{\section}
+  {\normalfont\sffamily\Large\bfseries\color{azulp}}{\thesection}{1em}{}
+\titleformat{\subsection}
+  {\normalfont\sffamily\large\bfseries\color{azulclaro}}{\thesubsection}{1em}{}
+
+%---------------------------------------------------------------- encabezados
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\sffamily\small\color{grisf}\leftmark}
+\fancyhead[R]{\sffamily\small\color{grisf}\thepage}
+\renewcommand{\chaptermark}[1]{\markboth{\thechapter.\ #1}{}}
+
+%---------------------------------------------------------------- cajas
+\newtcolorbox{idea}[1][\faStar\ Idea clave]{enhanced,breakable,colback=azulp!5,colframe=azulp,
+  fonttitle=\bfseries\sffamily,coltitle=white,title={#1},
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{alerta}[1][Precaución / error común]{enhanced,breakable,colback=rojop!5,colframe=rojop,
+  fonttitle=\bfseries\sffamily,coltitle=white,title={#1},
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{codigo}[1][En el código]{enhanced,breakable,colback=verdep!5,colframe=verdep,
+  fonttitle=\bfseries\sffamily,coltitle=white,title={#1},
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+\newtcolorbox{receta}[1][Procedimiento]{enhanced,breakable,colback=naranjap!6,colframe=naranjap,
+  fonttitle=\bfseries\sffamily,coltitle=white,title={#1},
+  left=2mm,right=2mm,top=1mm,bottom=1mm}
+
+% pequeño ícono de estrella sin fontawesome
+\newcommand{\faStar}{$\star$}
+
+%---------------------------------------------------------------- teoremas
+\theoremstyle{definition}
+\newtheorem{defi}{Definición}[chapter]
+\newtheorem{ejem}{Ejemplo}[chapter]
+\newtheorem{prop}{Propiedad}[chapter]
+
+%---------------------------------------------------------------- código
+\lstdefinestyle{py}{
+  basicstyle=\ttfamily\footnotesize,
+  keywordstyle=\color{azulp}\bfseries,
+  commentstyle=\color{verdep}\itshape,
+  stringstyle=\color{rojop},
+  showstringspaces=false,
+  language=Python,
+  breaklines=true,
+  breakatwhitespace=false,
+  extendedchars=true,
+  frame=single,
+  framerule=0.4pt,
+  rulecolor=\color{gray!45},
+  backgroundcolor=\color{gray!5},
+  numbers=left,
+  numberstyle=\tiny\color{gray!70},
+  numbersep=7pt,
+  xleftmargin=18pt,
+  aboveskip=8pt,belowskip=8pt,
+  literate=%
+    {á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+    {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+    {ñ}{{\~n}}1 {Ñ}{{\~N}}1 {ü}{{\"u}}1 {¿}{{?`}}1 {¡}{{!`}}1
+    {λ}{{$\lambda$}}1 {μ}{{$\mu$}}1 {δ}{{$\delta$}}1 {α}{{$\alpha$}}1
+    {β}{{$\beta$}}1 {σ}{{$\sigma$}}1 {θ}{{$\theta$}}1 {ζ}{{$\zeta$}}1
+    {≈}{{$\approx$}}1 {≤}{{$\leq$}}1 {≥}{{$\geq$}}1 {→}{{$\rightarrow$}}1
+}
+\lstset{style=py}
+
+%---------------------------------------------------------------- macros math
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\Cov}{\operatorname{Cov}}
+\newcommand{\Corr}{\operatorname{Corr}}
+\newcommand{\Xbar}{\overline{X}}
+\newcommand{\Ybar}{\overline{Y}}
+\newcommand{\Zbar}{\overline{Z}}
+\renewcommand{\labelitemi}{\textcolor{azulp}{\textbullet}}
+\setlist[itemize]{leftmargin=1.6em,itemsep=2pt,topsep=2pt}
+\setlist[enumerate]{leftmargin=1.9em,itemsep=2pt,topsep=2pt}
+
+%=======================================================================
+\begin{document}
+%=======================================================================
+
+%---------------------------------------------------------------- PORTADA
+\begin{titlepage}
+\centering
+\vspace*{1.2cm}
+{\sffamily\small\color{grisf} Fundamentos de Simulación de Sistemas Estocásticos}\\[4pt]
+{\sffamily\small\color{grisf} ICS2133 — Manual de estudio e implementación}\\[2.2cm]
+
+{\color{azulp}\rule{\textwidth}{2pt}}\\[6mm]
+{\sffamily\bfseries\Huge\color{azulp} Reducción de Varianza,\\[2mm]
+Comparación de Configuraciones\\[2mm]
+y Optimización en Simulación}\\[6mm]
+{\color{azulp}\rule{\textwidth}{2pt}}\\[1cm]
+
+{\sffamily\large\color{grisf} Teoría, recetas prácticas y código en Python}\\[3mm]
+{\sffamily\normalsize\color{grisf} Un manual para llevar los tres tópicos a tu tarea}\\[2.5cm]
+
+\begin{tcolorbox}[width=0.82\textwidth,colback=azulp!5,colframe=azulp,
+  sharp corners,boxrule=1pt]
+\sffamily\small
+\textbf{Mapa del documento.} Tres pilares conectados por una misma idea: \emph{usar lo
+que sabemos del modelo para estimar mejor y decidir mejor}.
+\begin{itemize}\setlength\itemsep{1pt}
+  \item \textbf{Parte I — Reducción de varianza:} estimar $\mu=\E(X)$ con más
+        precisión sin pagar más réplicas.
+  \item \textbf{Parte II — Comparación:} decidir si dos o más configuraciones son
+        estadísticamente distintas.
+  \item \textbf{Parte III — Optimización:} elegir la \emph{mejor} configuración y
+        buscar en espacios grandes.
+\end{itemize}
+\end{tcolorbox}
+
+\vfill
+{\sffamily\small\color{grisf} Basado en los capítulos 7 y 8 del curso y en Law (2015),
+Ross (2023) y Banks (1998).}\\[2mm]
+{\sffamily\small\color{grisf} Incluye los códigos del proyecto y un ejemplo integrador ejecutable.}
+\end{titlepage}
+
+%---------------------------------------------------------------- ÍNDICE
+\renewcommand{\contentsname}{\sffamily\color{azulp}Índice}
+\tableofcontents
+\thispagestyle{empty}
+\clearpage
+
+%=======================================================================
+\chapter*{Introducción: los tres pilares y cómo se conectan}
+\addcontentsline{toc}{chapter}{Introducción: los tres pilares}
+\markboth{Introducción}{}
+
+Cuando simulamos un sistema estocástico para estimar una medida de desempeño
+$\mu=\E(X)$ (un tiempo de espera medio, un costo, una probabilidad de falla), el
+resultado es \emph{ruidoso}: cada réplica entrega un número distinto. Toda la
+estadística de la simulación gira en torno a una sola tensión:
+
+\begin{center}
+\emph{queremos estimaciones precisas y decisiones confiables, pero cada réplica
+cuesta tiempo de cómputo.}
+\end{center}
+
+Las tres partes de este manual son tres respuestas a esa tensión, y comparten una
+misma filosofía: \textbf{aprovechar la estructura conocida del modelo} (qué
+variables lo alimentan, qué distribuciones tienen, qué esperamos que ocurra) para
+exprimir más información de cada réplica.
+
+\begin{itemize}
+  \item \textbf{Parte I (Reducción de varianza).} Mismo número de réplicas, menor
+        varianza del estimador. Cuatro técnicas: variables antitéticas, variables
+        de control, muestreo estratificado y condicionamiento.
+  \item \textbf{Parte II (Comparación de configuraciones).} Cómo construir
+        intervalos de confianza para \emph{diferencias} entre sistemas, cómo
+        sincronizar las simulaciones con números aleatorios comunes (CRN) para que
+        la comparación sea más nítida, y cómo comparar muchos sistemas a la vez sin
+        inflar el error.
+  \item \textbf{Parte III (Optimización en simulación).} Cuando no solo queremos
+        saber si dos sistemas difieren, sino \emph{cuál es el mejor} y cómo buscar
+        la mejor configuración en un espacio grande de alternativas. Aquí
+        reaparecen, como herramientas, la reducción de varianza (Parte I) y CRN
+        (Parte II).
+\end{itemize}
+
+\begin{idea}
+Las tres partes no son temas aislados. CRN es a la vez una técnica de reducción de
+varianza (Parte I) y el motor de la comparación (Parte II). \emph{Ranking \&
+Selection} es a la vez comparación de muchos sistemas (Parte II) y el caso más
+simple de optimización (Parte III). El ejemplo integrador del último capítulo usa
+los tres pilares a la vez.
+\end{idea}
+
+\paragraph{Convenciones de notación.}
+A lo largo del manual:
+\begin{itemize}
+  \item $X$ es la variable de salida de interés y $\mu=\E(X)$ la cantidad a estimar.
+  \item $\Xbar(n)=\frac1n\sum_{i=1}^n X_i$ es el estimador con $n$ réplicas
+        independientes (RI) y $S^2(n)=\frac{1}{n-1}\sum_{i=1}^n (X_i-\Xbar(n))^2$
+        su varianza muestral.
+  \item La varianza del \emph{estimador} (no de los datos) es
+        $\Var(\Xbar(n))=S^2(n)/n$. \textbf{Es la cantidad que queremos reducir.}
+  \item $\alpha$ es el nivel de significancia ($1-\alpha$ la confianza); $z_{1-\alpha/2}$
+        y $t_{\nu,1-\alpha/2}$ los cuantiles Normal y $t$-Student.
+\end{itemize}
+
+\paragraph{Cómo usar este manual.} Cada técnica sigue el mismo esquema: una
+\emph{idea} intuitiva, la \emph{matemática} que la justifica, un \emph{procedimiento}
+paso a paso, el \emph{código} del proyecto que la implementa y una \emph{tabla con
+resultados reales} obtenidos al ejecutar ese código. Los recuadros verdes
+(\textsf{En el código}) apuntan al archivo \texttt{.py} correspondiente; los rojos
+(\textsf{Precaución}) marcan los errores típicos que cuestan puntos en una tarea.
+
+%=======================================================================
+\chapter{Preliminares: estadística y el simulador base}
+\label{cap:prelim}
+
+Esta sección reúne las herramientas de probabilidad que usan \emph{las tres partes}.
+Si ya las dominas, sáltala y vuelve cuando una fórmula te resulte desconocida.
+
+\section{Varianza, covarianza y correlación}
+
+\begin{defi}[Varianza]
+Sea $X$ una v.a.\ con media $\E(X)=\mu$. La varianza mide la dispersión de $X$
+respecto de $\mu$:
+\[
+\Var(X)=\E\!\left[(X-\mu)^2\right]=\E(X^2)-\big(\E(X)\big)^2 .
+\]
+\end{defi}
+
+\begin{prop}[Propiedades básicas]\label{prop:var}
+Para constantes $a,b,c\in\mathbb{R}$:
+\[
+\Var(c)=0,\qquad \Var(aX+b)=a^2\Var(X).
+\]
+\end{prop}
+
+\begin{defi}[Covarianza y correlación]
+Para dos v.a.\ $X,Y$:
+\[
+\Cov(X,Y)=\E\big[(X-\E X)(Y-\E Y)\big]=\E(XY)-\E(X)\E(Y),
+\]
+\[
+\Corr(X,Y)=\frac{\Cov(X,Y)}{\sqrt{\Var(X)\Var(Y)}}\in[-1,1].
+\]
+El \emph{signo} de la covarianza indica la dirección de la relación lineal:
+$\Cov(X,Y)>0$ significa que cuando $X$ sube, $Y$ tiende a subir; $\Cov(X,Y)<0$, lo
+contrario.
+\end{defi}
+
+La identidad que vertebra \emph{toda} la Parte I y la Parte II es la siguiente:
+\begin{equation}\label{eq:varsuma}
+\boxed{\;\Var(X+Y)=\Var(X)+\Var(Y)+2\,\Cov(X,Y)\;}
+\end{equation}
+Si $X$ e $Y$ son independientes, $\Cov(X,Y)=0$ y el término cruzado desaparece. La
+gracia de las técnicas que veremos es \emph{introducir correlación a propósito}
+(positiva o negativa según convenga) para que ese término cruzado juegue a favor.
+
+\section{Esperanza y varianza condicional}
+
+\begin{prop}[Leyes totales]\label{prop:leyes}
+Para cualquier par de v.a.\ $X,Y$:
+\begin{align}
+\text{Esperanza total:}\quad & \E(X)=\E\big(\E(X\mid Y)\big)=\sum_y \E(X\mid Y=y)\,P(Y=y),\label{eq:esptotal}\\
+\text{Varianza total:}\quad  & \Var(X)=\E\big(\Var(X\mid Y)\big)+\Var\big(\E(X\mid Y)\big).\label{eq:vartotal}
+\end{align}
+\end{prop}
+
+La ecuación \eqref{eq:esptotal} es el motor del \emph{muestreo estratificado} y del
+\emph{condicionamiento}; la ecuación \eqref{eq:vartotal} explica \emph{por qué}
+ambos reducen la varianza: como $\E(\Var(X\mid Y))\ge 0$, siempre se cumple
+$\Var(\E(X\mid Y))\le \Var(X)$.
+
+\section{Estimadores muestrales}
+
+Con $n$ observaciones $(X_i,Y_i)$ estimamos:
+\[
+\widehat{\E}(X)=\Xbar(n),\qquad
+\widehat{\Var}(X)=S^2(n),\qquad
+\widehat{\Cov}(X,Y)=\frac{\sum_{i=1}^n (X_i-\Xbar)(Y_i-\Ybar)}{n-1}.
+\]
+
+\begin{idea}
+\textbf{Dos varianzas que no hay que confundir.} $S^2(n)$ estima $\Var(X)$ (la
+dispersión de \emph{los datos}, no cambia con $n$). $S^2(n)/n$ estima
+$\Var(\Xbar(n))$ (la dispersión \emph{del estimador}, decrece como $1/n$). Cuando
+decimos ``reducir la varianza'' nos referimos a $S^2(n)/n$, y lo logramos
+\emph{bajando $S^2(n)$} sin tocar $n$.
+\end{idea}
+
+\section{El simulador base: una cola \texorpdfstring{$M/M/c$}{M/M/c}}
+\label{sec:simbase}
+
+Casi todos los ejemplos del manual usan la misma cola $M/M/c$ implementada en
+SimPy: llegadas Poisson de tasa $\lambda$, $c$ servidores con atención
+exponencial de tasa $\mu$ cada uno, y como salida el \emph{tiempo de espera medio
+en cola} de los primeros \texttt{n\_clientes}. Presentamos el simulador una sola
+vez; en cada técnica solo cambiaremos \emph{cómo generamos los números aleatorios}
+o \emph{cómo procesamos las réplicas}.
+
+\begin{lstlisting}
+import simpy
+import numpy as np
+import scipy.stats as st
+
+class MMC:
+    def __init__(self, tasa_llegada, tasa_atencion, n_clientes, servidores=1):
+        self.tasa_llegada = tasa_llegada
+        self.tasa_atencion = tasa_atencion
+        self.n_clientes = n_clientes
+        self.num_servidores = servidores
+
+    def simular(self, n, seed):
+        self.tiempo_espera_medio = []
+        for i in range(n):
+            # Un generador propio por replica; el seed controla la sincronizacion
+            self.rng = np.random.default_rng(seed=seed + i)
+            self.tiempos_llegadas = self.rng.exponential(1/self.tasa_llegada, self.n_clientes)
+            self.tiempos_atencion = self.rng.exponential(1/self.tasa_atencion, self.n_clientes)
+            self.tiempos_espera = np.zeros(self.n_clientes)
+            self.__una_replica()
+
+    def __una_replica(self):
+        self.env = simpy.Environment()
+        self.servidor = simpy.Resource(self.env, capacity=self.num_servidores)
+        self.env.process(self.__llegadas())
+        self.env.run()
+        self.tiempo_espera_medio.append(np.mean(self.tiempos_espera))
+
+    def __llegadas(self):
+        for j in range(self.n_clientes):
+            yield self.env.timeout(self.tiempos_llegadas[j])
+            self.env.process(self.__atencion(j))
+
+    def __atencion(self, j):
+        t_lleg = self.env.now
+        with self.servidor.request() as req:
+            yield req                                   # espera en cola
+            self.tiempos_espera[j] = self.env.now - t_lleg
+            yield self.env.timeout(self.tiempos_atencion[j])  # atencion
+
+    def get_datos(self):
+        return np.array(self.tiempo_espera_medio)
+\end{lstlisting}
+
+\begin{codigo}
+Este patrón es el común denominador de \texttt{antitetica-mm1.py},
+\texttt{var-control-mm1.py}, \texttt{estratificado-mm1.py},
+\texttt{condicionar-mm1k.py}, \texttt{comparacion-dos-sistemas.py},
+\texttt{comparacion-multiples-sistemas.py} y \texttt{ranking-and-selection.py}.
+La clave está en la línea \texttt{np.random.default\_rng(seed=seed+i)}: fijar el
+\texttt{seed} es lo que nos permitirá \emph{sincronizar} (CRN) o \emph{oponer}
+(antitéticas) los números aleatorios.
+\end{codigo}
+
+%=======================================================================
+\chapter{Parte I — Reducción de varianza}
+\label{cap:vr}
+
+\section{Motivación: ¿por qué reducir la varianza?}
+
+Queremos estimar $\mu=\E(X)$. Con $n$ réplicas independientes obtenemos $\Xbar(n)$
+con varianza $S^2(n)/n$. Sabemos dos cosas: \emph{a menor varianza, mejor el
+estimador} (intervalos de confianza más angostos) y \emph{la varianza decrece al
+aumentar $n$}. El problema es que cada réplica es computacionalmente costosa, así que
+``simular más'' no siempre es viable.
+
+\begin{idea}
+Las técnicas de reducción de varianza logran un estimador con \textbf{menor
+$S^2(n)$} (la varianza de los datos) \emph{sin aumentar $n$}. El truco común:
+introducir correlación a propósito o usar información que ya conocemos del modelo.
+Visto al revés: para una precisión objetivo, necesitaremos \emph{menos} réplicas, lo
+que ahorra cómputo.
+\end{idea}
+
+Veremos cuatro técnicas. Como hilo conductor, todas se evalúan en dos problemas
+``de juguete'' (donde conocemos la respuesta exacta) y en la cola $M/M/1$:
+\[
+\theta_1=\E(e^{U})=\int_0^1 e^x\,dx = e-1\approx 1.7182,\qquad
+\theta_2=\E(\cos(2\pi U))=\int_0^1 \cos(2\pi x)\,dx = 0,
+\]
+con $U\sim\text{Uniforme}(0,1)$. La diferencia entre ambos es crucial: $e^x$ es
+\emph{monótona} en $[0,1]$ y $\cos(2\pi x)$ \emph{no} lo es. Esto hará que algunas
+técnicas funcionen de maravilla en uno y fallen en el otro.
+
+%-----------------------------------------------------------------------
+\section{Variables antitéticas (opuestas)}
+\label{sec:antiteticas}
+
+\subsection{La idea}
+Para estimar $\mu$ generamos dos v.a.\ $X_1,X_2$ con igual distribución y media $\mu$.
+Por la ecuación \eqref{eq:varsuma},
+\[
+\Var\!\left(\frac{X_1+X_2}{2}\right)=\frac{\Var(X_1)+\Var(X_2)+2\Cov(X_1,X_2)}{4}.
+\]
+Si $X_1,X_2$ son independientes, el término cruzado es cero. Pero si logramos que
+estén \emph{correlacionadas negativamente}, $\Cov(X_1,X_2)<0$ y la varianza baja por
+debajo del caso independiente. A ese par de variables opuestas las llamamos
+\emph{antitéticas}.
+
+\begin{prop}[La fuente de las antitéticas]
+Si $U\sim\text{Uniforme}(0,1)$, entonces $1-U\sim\text{Uniforme}(0,1)$ y están
+correlacionadas negativamente. Análogamente, si $X\sim\text{Normal}(\mu,\sigma)$,
+entonces $2\mu-X\sim\text{Normal}(\mu,\sigma)$.
+\end{prop}
+
+En un modelo de simulación con inputs $Y_1,\dots,Y_m$ y salida $X=h(Y_1,\dots,Y_m)$,
+usamos el método de la transformada inversa (MTI): generamos
+$X=h\!\big(F^{-1}_{Y_1}(U_1),\dots,F^{-1}_{Y_m}(U_m)\big)$ y su réplica antitética
+$X'=h\!\big(F^{-1}_{Y_1}(1-U_1),\dots,F^{-1}_{Y_m}(1-U_m)\big)$.
+
+\begin{alerta}
+La correlación entre $X$ y $X'$ se mantiene \textbf{negativa solo si $h(\cdot)$ es
+monótona} (creciente o decreciente) en cada coordenada. Si $h$ no es monótona, las
+antitéticas pueden \emph{aumentar} la varianza. Lo veremos numéricamente con
+$\cos(2\pi x)$.
+\end{alerta}
+
+\subsection{Implementación: simulación por pares}
+Se simulan $n$ \emph{pares} de réplicas. En el par $j$ obtenemos
+$X_j^{(1)}=h(U_1,\dots,U_m)$ y $X_j^{(2)}=h(1-U_1,\dots,1-U_m)$, y promediamos:
+\[
+X_j=\frac{X_j^{(1)}+X_j^{(2)}}{2},\qquad
+\Xbar(n)=\frac{1}{n}\sum_{j=1}^n X_j,\qquad
+\Var(\Xbar(n))=\frac{S^2(n)}{n}.
+\]
+
+\begin{lstlisting}
+def variables_antiteticas(seed):
+    rng = np.random.default_rng(seed=seed)
+    u = rng.random(size=1)
+    return np.array([u, 1 - u])      # el par opuesto: U y 1-U
+
+def estimar_integral(m, independiente=True, h_expo=True):
+    X = []
+    for i in range(m):
+        if independiente:
+            u = np.random.default_rng(seed=i).random(size=2)  # dos U independientes
+        else:
+            u = variables_antiteticas(i)                      # U y 1-U
+        h = np.exp(u) if h_expo else np.cos(2*np.pi*u)
+        X.append(np.mean(h))                                  # promedio del par
+    return np.mean(X), np.var(X, ddof=1) / m
+\end{lstlisting}
+
+\begin{codigo}
+\texttt{antitetica-integral.py} (integrales) y \texttt{antitetica-mm1.py} (cola
+$M/M/1$). En la cola, la réplica antitética reusa $1-U$ para los tiempos entre
+llegadas y de atención generados con MTI.
+\end{codigo}
+
+\subsection{Resultados}
+La Tabla~\ref{tab:anti-int} muestra $S^2(n)$ (varianza de los datos) con $10\,000$
+pares. El contraste es elocuente.
+
+\begin{table}[h]\centering
+\caption{Variables antitéticas en las integrales (\texttt{antitetica-integral.py}).}
+\label{tab:anti-int}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & $S^2(n)$ independiente & $S^2(n)$ antitéticas \\
+\midrule
+$h(x)=e^{x}$ \ (\emph{monótona}) & $0.12$ & $\mathbf{0.0039}$ \quad($\approx 30\times$ menor) \\
+$h(x)=\cos(2\pi x)$ \ (\emph{no monótona}) & $0.25$ & $0.50$ \quad(¡\emph{peor}!) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En la cola $M/M/1$ ($\lambda=1$, $\mu=10/9$, primeros $25$ clientes, $n=5000$ pares)
+el tiempo de espera \emph{sí} se comporta de forma aproximadamente monótona en los
+inputs, y obtenemos una reducción realista:
+$S^2(n)$ pasa de $\approx 1.59$ (independiente) a $\approx 0.92$ (antitéticas), un
+$\sim 42\%$ menos.
+
+\begin{idea}
+Ventajas: fácil de implementar, se puede aplicar a todas o algunas de las v.a.\ de
+input. Desventajas: requiere que $h(\cdot)$ preserve la correlación negativa, suele
+exigir MTI, y la magnitud de la reducción es difícil de predecir (depende del modelo).
+\end{idea}
+
+%-----------------------------------------------------------------------
+\section{Variables de control}
+\label{sec:control}
+
+\subsection{La idea}
+Queremos estimar $\mu=\E(X)$ y disponemos de otra v.a.\ $Y$ \emph{correlacionada}
+con $X$ y de media \textbf{conocida} $\mu_Y$ (típicamente una v.a.\ de input).
+Intuición (si $\Corr(X,Y)>0$): si observamos $Y>\mu_Y$, probablemente
+$X>\mu$, así que conviene \emph{corregir} la estimación de $X$ según cuánto se desvió
+$Y$ de su media conocida. El \emph{estimador de control} es
+\begin{equation}\label{eq:xc}
+X_c = X + c\,(Y-\mu_Y).
+\end{equation}
+Es insesgado ($\E(X_c)=\E(X)=\mu$) para \emph{cualquier} $c\in\mathbb{R}$, porque
+$\E(Y-\mu_Y)=0$.
+
+\subsection{El $c$ óptimo}
+De \eqref{eq:xc} y \eqref{eq:varsuma}:
+\[
+\Var(X_c)=\Var(X)+c^2\Var(Y)+2c\,\Cov(X,Y).
+\]
+Minimizando en $c$ (derivar e igualar a cero):
+\begin{equation}\label{eq:copt}
+\boxed{\;c^{*}=-\frac{\Cov(X,Y)}{\Var(Y)}\;}\qquad\Longrightarrow\qquad
+\Var(X_c)=\Var(X)-\frac{\big(\Cov(X,Y)\big)^2}{\Var(Y)}.
+\end{equation}
+La reducción relativa tiene una forma muy limpia:
+\[
+\frac{\Var(X_c)}{\Var(X)}=1-\big(\Corr(X,Y)\big)^2.
+\]
+Es decir: \emph{cuanto más correlacionada esté la variable de control con la salida,
+mayor la reducción}. Con $|\Corr|=0.9$ ya reducimos la varianza en un $81\%$.
+
+\subsection{Estimar $c^{*}$ y el sesgo}
+En general no conocemos $\Cov(X,Y)$ (ni a veces $\Var(Y)$). Con $n$ observaciones se
+estima con la versión muestral, que equivale a la forma $\Cov/\Var$:
+\[
+\hat c^{*}=-\frac{\sum_{i=1}^n (X_i-\Xbar)(Y_i-\Ybar)}{\sum_{i=1}^n (Y_i-\Ybar)^2}
+=-\frac{\widehat{\Cov}(X,Y)}{\widehat{\Var}(Y)}.
+\]
+
+\begin{alerta}
+\textbf{Sesgo por reusar datos.} Si usamos los \emph{mismos} datos para estimar
+$\hat c^{*}$ y para calcular $X_{\hat c^{*}}$, el estimador queda \emph{sesgado}
+(porque $\hat c^{*}$ depende de las observaciones de $Y$). \textbf{Solución:}
+\emph{dividir la muestra}. Con $n=n_1+n_2$, se usan $n_1$ réplicas para estimar
+$\hat c^{*}$ y las otras $n_2$ para el estimador final. El sesgo es pequeño y se
+atenúa con $n$ grande.
+\end{alerta}
+
+\subsection{Múltiples variables de control}
+Si tenemos $Y^1,\dots,Y^m$ independientes entre sí con medias conocidas
+$\mu_1,\dots,\mu_m$, el estimador conjunto es
+$X_c=X+\sum_{j=1}^m c_j(Y^j-\mu_j)$, con $c_j^{*}=-\Cov(X,Y^j)/\Var(Y^j)$.
+
+\begin{lstlisting}
+def estimar_integral_control(n, h_expo=True):
+    u = np.random.default_rng(seed=0).random(size=n)
+    if h_expo:
+        x = np.exp(u)
+        c = -(1 - (np.exp(1)-1)/2) * 12     # c* analitico para Y=U (Var(U)=1/12)
+    else:
+        x = np.cos(2*np.pi*u); c = 1
+    x_c = x + c * (u - 0.5)                  # control con Y=U, mu_Y = 0.5
+    return np.mean(x_c), np.var(x_c, ddof=1) / n
+\end{lstlisting}
+
+\begin{codigo}
+\texttt{var-control-integral.py} (integrales), \texttt{var-control-mm1.py} (cola,
+con \emph{división de muestra} para evitar el sesgo) y
+\texttt{var-control-mm1-multiple.py} (dos controles a la vez). En la cola, las
+variables de control naturales son el \emph{tiempo medio entre llegadas} y el
+\emph{tiempo medio de atención}, ambos de media conocida $1/\lambda$ y $1/\mu$.
+\end{codigo}
+
+\subsection{Resultados}
+\begin{table}[h]\centering
+\caption{Variables de control en las integrales (\texttt{var-control-integral.py}, $n=10^4$).}
+\label{tab:vc-int}
+\small
+\begin{tabular}{lcc}
+\toprule
+ & $S^2(n)$ sin control & $S^2(n)$ con control \\
+\midrule
+$h(x)=e^{x}$ (control $Y=U$, muy correlacionado) & $0.24$ & $\mathbf{0.0039}$ \quad($\approx 60\times$ menor) \\
+$h(x)=\cos(2\pi x)$ (control $Y=U$, poco correlacionado) & $0.50$ & $0.58$ \quad(sin mejora) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La lección de la fila de $\cos$: si la variable de control \emph{no} está
+correlacionada con la salida, no hay ganancia (e incluso puede empeorar levemente por
+el ruido al estimar $\hat c^{*}$). En la cola $M/M/1$ ($n=10^4$):
+
+\begin{table}[h]\centering
+\caption{Variables de control en la cola $M/M/1$ (\texttt{var-control-mm1.py}).}
+\label{tab:vc-mm1}
+\small
+\begin{tabular}{lcc}
+\toprule
+Estimador & $S^2(n)$ & Reducción \\
+\midrule
+Sin variable de control & $\approx 3.0$ & --- \\
+Control = tiempo entre llegadas & $\approx 2.4$ & $\sim 20\%$ \\
+Control = tiempo de atención & $\mathbf{\approx 1.6}$ & $\sim 47\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El tiempo de atención es mejor control que el de llegadas porque está más
+correlacionado con la espera. \emph{Elegir bien el control importa.}
+
+%-----------------------------------------------------------------------
+\section{Muestreo estratificado}
+\label{sec:estratificado}
+
+\subsection{La idea}
+Queremos estimar $\mu=\E(X)$ y existe una v.a.\ \emph{discreta} $Y$ con soporte
+$\{y_1,\dots,y_k\}$ tal que (i) conocemos $p_i=P(Y=y_i)$ y (ii) sabemos simular
+$X\mid Y=y_i$. Por la ley de probabilidades totales \eqref{eq:esptotal}:
+\[
+\E(X)=\sum_{i=1}^k \E(X\mid Y=y_i)\,p_i .
+\]
+La idea es estimar cada $\E(X\mid Y=y_i)$ por separado y combinarlos con los pesos
+\emph{exactos} $p_i$, en vez de dejar que el azar decida cuántas réplicas caen en
+cada estrato.
+
+\subsection{Procedimiento (asignación proporcional)}
+\begin{receta}
+\begin{enumerate}
+\item Repartir las $n$ réplicas proporcionalmente: $n_i=n\,p_i$.
+\item Simular $X\mid Y=y_i$ unas $n_i$ veces y promediar:
+      $\Xbar_i=\frac{1}{n_i}\sum_{j=1}^{n_i} X_j\mid Y=y_i \approx \E(X\mid Y=y_i)$.
+\item Combinar con los pesos conocidos:
+      $\Xbar_e=\sum_{i=1}^k p_i\,\Xbar_i$.
+\end{enumerate}
+\end{receta}
+La varianza del estimador estratificado y su estimador muestral son
+\[
+\Var(\Xbar_e)=\frac{1}{n}\,\E\!\big(\Var(X\mid Y)\big),\qquad
+\widehat{\Var}(\Xbar_e)=\sum_{i=1}^k \frac{p_i^2\,S_i^2(n_i)}{n_i}
+=\frac{1}{n}\sum_{i=1}^k p_i\,S_i^2(n_i).
+\]
+Por la ley de varianza total \eqref{eq:vartotal}, la reducción frente a réplicas
+independientes es exactamente
+$\Var(\Xbar)-\Var(\Xbar_e)=\tfrac1n\Var\!\big(\E(X\mid Y)\big)\ge 0$.
+
+\subsection{Asignación óptima (Neyman)}
+¿Y si repartimos las réplicas de forma más inteligente que la proporcional?
+Buscamos $n_1,\dots,n_k$ que minimicen la varianza:
+\[
+\min \sum_{i=1}^k \frac{s_i^2\,p_i^2}{n_i}\quad\text{s.a.}\quad \sum_{i=1}^k n_i=n,
+\]
+donde $s_i^2$ es una estimación preliminar de $\Var(X\mid Y=y_i)$. Con multiplicadores
+de Lagrange (relajando $n_i\in\mathbb{R}$):
+\begin{equation}\label{eq:neyman}
+\boxed{\;n_i^{*}=\frac{n\,p_i\,s_i}{\sum_{\ell=1}^k p_\ell\,s_\ell}\;}
+\end{equation}
+y luego se redondea cuidando que sumen $n$. \textbf{Interpretación:} se privilegian
+los estratos más probables ($p_i$ alto) \emph{y} más variables ($s_i$ alto).
+
+\begin{idea}
+\textbf{Estratificación a posteriori.} Si ya hiciste $n$ réplicas independientes y
+$n_i$ cayeron en $Y=y_i$, el estimador usual estima $p_i$ por $n_i/n$. Como
+\emph{conoces} $p_i$, mejor reemplázalo: $\Xbar_p=\sum_i p_i\,\Xbar_i$. Es ``gratis''
+y reduce varianza. También sirve para $Y$ continua, partiendo su soporte en $k$
+intervalos.
+\end{idea}
+
+\begin{lstlisting}
+def estimar_integral_estratificando(n, k, h_expo=True):
+    rng = np.random.default_rng(seed=0)
+    ni, pi = int(n/k), 1/k
+    barx, s2 = np.zeros(k), np.zeros(k)
+    for i in range(k):
+        u = rng.uniform(low=i/k, high=(i+1)/k, size=ni)   # muestrea el estrato i
+        x = np.exp(u) if h_expo else np.cos(2*np.pi*u)
+        barx[i], s2[i] = np.mean(x), np.var(x, ddof=1)
+    estimador = np.sum(barx) * pi                          # sum_i pi * barx_i
+    varianza = np.sum(s2) * pi / n
+    return estimador, varianza
+\end{lstlisting}
+
+\begin{codigo}
+\texttt{estratificado-integral.py} (estratos = subintervalos de $[0,1]$) y
+\texttt{estratificado-mm1.py}, donde la tasa de llegada depende del tipo de semana
+($30\%$ de las veces $\lambda=1$, el resto $\lambda=0.8$); el código compara
+asignación proporcional vs.\ óptima de Neyman \eqref{eq:neyman}.
+\end{codigo}
+
+\subsection{Resultados}
+La estratificación mejora \emph{monótonamente} al aumentar $k$, y funciona en
+\emph{ambas} integrales (a diferencia de las antitéticas):
+
+\begin{table}[h]\centering
+\caption{Muestreo estratificado en las integrales (\texttt{estratificado-integral.py}, $n=10^4$).}
+\label{tab:estrat-int}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & Independiente & $k=2$ & $k=4$ & $k=10$ \\
+\midrule
+$S^2(n)$ para $h(x)=e^{x}$        & $0.12$ & $0.065$ & $0.017$ & $\mathbf{0.003}$ \\
+$S^2(n)$ para $h(x)=\cos(2\pi x)$ & $0.50$ & $0.50$  & $0.095$ & $\mathbf{0.016}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+(Para $\cos$, $k=2$ no ayuda porque la función es simétrica respecto de $x=1/2$ y los
+dos medios-intervalos tienen igual media; con $k\ge 4$ la mejora es enorme.)
+
+%-----------------------------------------------------------------------
+\section{Condicionar para reducir}
+\label{sec:condicionar}
+
+\subsection{La idea}
+Queremos estimar $\E(X)$ y existe otra v.a.\ $Z$ (de distribución \emph{desconocida})
+tal que $\E(X\mid Z=z)$ se puede calcular \textbf{analíticamente}. Aunque
+$\E(X\mid Z=z)$ es determinista, $\E(X\mid Z)$ es una v.a.\ (con la distribución de
+$Z$). Por la ley de esperanza total $\E(X)=\E\big(\E(X\mid Z)\big)$. Y por la ley de
+varianza total \eqref{eq:vartotal}:
+\[
+\Var\big(\E(X\mid Z)\big)=\Var(X)-\E\big(\Var(X\mid Z)\big)\le \Var(X).
+\]
+Es decir: \emph{en vez de simular $X$ directamente, simulamos $Z$ y evaluamos la
+fórmula $\E(X\mid Z)$}. Como una parte de la variabilidad se ``resuelve'' con la
+fórmula (sin simular), el estimador resultante tiene menor varianza.
+
+\begin{idea}
+\textbf{Condicionar es el inverso de estratificar.} En estratificación
+\emph{conocemos} $P(Z=z)$ pero \emph{estimamos} $\E(X\mid Z=z)$ simulando. En
+condicionamiento \emph{conocemos/calculamos} $\E(X\mid Z=z)$ pero \emph{estimamos}
+la distribución de $Z$ simulando.
+\end{idea}
+
+\paragraph{¿Cómo elegir $Z$?} Que (i) $\E(X\mid Z=z)$ tenga forma cerrada, (ii) $Z$
+sea fácil de simular, y (iii) $\E(\Var(X\mid Z))$ sea grande (para reducir lo más
+posible). En la práctica $Z$ suele ser una \emph{variable de estado} del sistema.
+
+\subsection{Ejemplo: cola $M/M/1/k$}
+En una cola $M/M/1/k$ con capacidad $k$, queremos el tiempo de espera medio de la
+entidad nro.\ $100$. Tomamos $Z=$ ``nro.\ de entidades en el sistema cuando llega esa
+entidad''. Si encuentra $Z=z$ clientes adelante, su espera esperada es la suma de $z$
+tiempos de atención: $\E(X\mid Z=z)=z/\mu$. Entonces simulamos solo $Z$ (mucho más
+barato y estable) y promediamos $z/\mu$.
+
+\begin{lstlisting}
+def get_intervalo(self, alpha, condicionando=False):
+    if condicionando:
+        # Estimador condicionado: E[X | Z=z] = z/mu  (z entidades en sistema)
+        datos = self.en_sistema / self.tasa_atencion
+    else:
+        datos = self.tiempo_espera          # estimador directo
+    x_barra = np.mean(datos)
+    s2 = np.var(datos, ddof=1); n = len(datos)
+    largo = st.norm.ppf(1 - alpha/2) * np.sqrt(s2 / n)
+    return [x_barra - largo, x_barra + largo]
+\end{lstlisting}
+
+\begin{codigo}
+\texttt{condicionar-mm1k.py} ($\lambda=1$, $\mu=10/9$, $k=10$). Compara el estimador
+directo del tiempo de espera contra el estimador condicionado por el número de
+entidades en el sistema.
+\end{codigo}
+
+\subsection{Resultados}
+Para la entidad $100$ (con $n=500$ réplicas), el estimador condicionado reduce la
+varianza de los datos de $S^2(n)\approx 9.0$ (directo) a $\approx 6.6$
+(condicionando), un $\sim 30\%$ menos, estimando exactamente la misma cantidad.
+
+%-----------------------------------------------------------------------
+\section{Resumen: ¿qué técnica usar?}
+
+\begin{table}[h]\centering
+\caption{Mapa rápido de las cuatro técnicas de reducción de varianza.}
+\label{tab:resumen-vr}
+\footnotesize
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{p{2.5cm} p{4.3cm} p{4.3cm} p{2.2cm}}
+\toprule
+\textbf{Técnica} & \textbf{Qué necesita} & \textbf{Cuándo brilla} & \textbf{Riesgo} \\
+\midrule
+Antitéticas & MTI; $h(\cdot)$ monótona en los inputs & Modelos donde la salida es
+monótona en los inputs & Empeora si $h$ no es monótona \\
+Variables de control & Un input $Y$ correlacionado con $X$ y de media conocida &
+Cuando hay un input muy correlacionado con la salida & Sesgo si no se divide la
+muestra \\
+Estratificación & Una v.a.\ $Y$ con $p_i$ conocidos; saber simular $X\mid Y$ &
+Cuando la salida depende fuerte de un factor con pocos niveles & Casi sin riesgo;
+mejora con $k$ \\
+Condicionar & Una v.a.\ $Z$ con $\E(X\mid Z)$ analítica & Cuando hay una variable de
+estado con esperanza condicional cerrada & Requiere análisis del modelo \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{idea}
+Las técnicas \textbf{se pueden combinar} (p.ej.\ CRN + variables de control). Y la
+más usada en comparación de sistemas —números aleatorios comunes (CRN)— es tan
+central que la tratamos en la Parte II, donde es además el motor de toda la
+comparación.
+\end{idea}
+
+% ======================================================================
+% =====================  CAPÍTULO 3 — COMPARACIÓN  =====================
+% ======================================================================
+\chapter{Parte II — Comparación de configuraciones}
+\label{cap:comp}
+
+\begin{idea}
+La pregunta de la Parte I era \emph{«¿cómo estimo mejor el desempeño de \textbf{un}
+sistema?»}. La pregunta de esta parte es distinta: \emph{«tengo \textbf{dos o más}
+configuraciones, ¿\textbf{son diferentes} y \textbf{cuál es mejor}?»}. La respuesta
+no es mirar dos promedios y quedarse con el más chico: dos promedios casi nunca son
+exactamente iguales, aunque los sistemas lo sean. Necesitamos \textbf{intervalos de
+confianza para la diferencia} y un protocolo estadístico que controle el error.
+\end{idea}
+
+A lo largo del capítulo reutilizamos el simulador $M/M/c$ de la
+Sección~\ref{sec:simbase}. Compararemos colas con distinta tasa de atención y
+distinto número de servidores, midiendo siempre el \textbf{tiempo de espera medio en
+cola} por réplica.
+
+\section{Comparar dos sistemas}
+\label{sec:dos-sistemas}
+
+Sean $X$ el desempeño del sistema 1 y $Y$ el del sistema 2. Queremos estimar e
+inferir sobre la diferencia
+\[
+\zeta \;=\; \mu_X-\mu_Y \;=\; \E(X)-\E(Y).
+\]
+La regla de oro es construir un intervalo de confianza para $\zeta$ y observar su
+posición relativa al cero:
+
+\begin{receta}[\textbf{Test de la diferencia vía intervalo}]
+Construya un IC al $100(1-\alpha)\%$ para $\zeta=\mu_X-\mu_Y$. Entonces:
+\begin{itemize}[leftmargin=1.4em]
+  \item Si el intervalo \textbf{no contiene al 0}\, $\Rightarrow$ la diferencia es
+  \textbf{estadísticamente significativa} (con signo: si todo el intervalo es $>0$,
+  el sistema 2 tiene menor desempeño que el 1; si es $<0$, al revés).
+  \item Si el intervalo \textbf{contiene al 0}\, $\Rightarrow$ \textbf{no} hay
+  evidencia suficiente para afirmar que difieren a ese nivel de confianza.
+\end{itemize}
+\end{receta}
+
+Hay dos formas clásicas de construir ese intervalo, según cómo se generaron los datos.
+
+\subsection{Datos pareados: el intervalo \texorpdfstring{$t$}{t} pareado}
+Si por cada réplica $i$ tenemos un par $(X_i,Y_i)$, definimos la diferencia
+$Z_i = X_i-Y_i$ y trabajamos sobre la muestra univariada $\{Z_i\}$:
+\begin{equation}\label{eq:tpareado}
+\Zbar(n)\pm z_{1-\alpha/2}\,\sqrt{\frac{S_Z^2(n)}{n}},
+\qquad
+\Zbar(n)=\frac1n\sum_{i=1}^n Z_i,
+\quad
+S_Z^2(n)=\frac1{n-1}\sum_{i=1}^n\big(Z_i-\Zbar(n)\big)^2.
+\end{equation}
+La gran ventaja del intervalo pareado es que \textbf{no exige independencia entre
+$X_i$ e $Y_i$}: de hecho, en la Sección~\ref{sec:crn} \emph{provocaremos}
+correlación positiva entre ambos para encoger el intervalo.
+
+\subsection{Datos independientes: el intervalo de Welch}
+Si las dos muestras se simularon de forma independiente (posiblemente con distinto
+número de réplicas $n$ y $m$), no podemos parear. Se usa el intervalo de
+\textbf{Welch} para la diferencia de medias con varianzas desiguales:
+\begin{equation}\label{eq:welch}
+(\Xbar-\Ybar)\pm z_{1-\alpha/2}\,\sqrt{\frac{S_X^2}{n}+\frac{S_Y^2}{m}}.
+\end{equation}
+(En rigor se usa una $t$ con grados de libertad de Welch–Satterthwaite; con muchas
+réplicas la Normal es una excelente aproximación, que es lo que usan los scripts.)
+
+\begin{codigo}[\ttfamily comparacion-dos-sistemas.py]
+Ambos intervalos son pocas líneas. Note que el pareado opera sobre $Z=X-Y$ y el de
+Welch combina las dos varianzas por separado:
+\end{codigo}
+
+\begin{lstlisting}[style=py]
+def intervalo_t_pareado(X, Y, alpha):
+    Z = X - Y                          # se trabaja sobre la diferencia
+    media = np.average(Z)
+    varianza = np.var(Z, ddof=1)
+    largo = st.norm.ppf(1 - alpha/2) * np.sqrt(varianza/len(X))
+    return [media - largo, media + largo]
+
+def intervalo_welch(X, Y, alpha):
+    n, m = len(X), len(Y)
+    mediaX, mediaY = np.average(X), np.average(Y)
+    varianzaX, varianzaY = np.var(X, ddof=1), np.var(Y, ddof=1)
+    largo = st.norm.ppf(1 - alpha/2) * np.sqrt(varianzaX/n + varianzaY/m)
+    return [mediaX - mediaY - largo, mediaX - mediaY + largo]
+\end{lstlisting}
+
+\paragraph{Experimento.} Comparamos un $M/M/1$ ($\mu=10/9$) contra un $M/M/2$
+($\mu=5/9$ por servidor) —misma capacidad de servicio total— con $200$ clientes por
+réplica y $\alpha=0{,}05$, variando el número de réplicas.
+
+\begin{table}[H]
+\centering
+\caption{Intervalo $t$ pareado para $\zeta=\mu_{M/M/1}-\mu_{M/M/2}$. Al aumentar las
+réplicas el intervalo se angosta y la diferencia se vuelve detectable.}
+\label{tab:dos-sistemas}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c c c}
+\toprule
+\textbf{Réplicas} & \textbf{IC para la diferencia} & \textbf{Conclusión} \\
+\midrule
+$100$  & $[-0{,}03,\ 1{,}03]$ & contiene 0 $\Rightarrow$ no concluyente \\
+$500$  & $[\phantom{-}0{,}085,\ 1{,}012]$ & $>0$ $\Rightarrow$ el $M/M/1$ espera más \\
+$1000$ & $[\phantom{-}0{,}059,\ 0{,}697]$ & $>0$ $\Rightarrow$ diferencia confirmada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{alerta}
+\textbf{No basta con que un promedio sea menor.} Con $100$ réplicas el intervalo
+contiene al cero: aunque los promedios difieran, \textbf{no} podemos afirmar que un
+sistema sea mejor. Reportar «el sistema A es mejor porque dio $4{,}1$ vs $4{,}3$» sin
+intervalo es uno de los errores más castigados en la tarea.
+\end{alerta}
+
+\section{Números aleatorios comunes (CRN)}
+\label{sec:crn}
+
+Esta es \textbf{la} técnica de reducción de varianza específica de la comparación, y
+es tan importante que merece su propia sección. La varianza de la diferencia es
+\begin{equation}\label{eq:varcrn}
+\Var(X-Y)=\Var(X)+\Var(Y)-2\,\Cov(X,Y).
+\end{equation}
+Si logramos que $X$ e $Y$ estén \textbf{positivamente correlacionados}, el término
+$-2\Cov(X,Y)$ \emph{reduce} la varianza de la diferencia —exactamente lo que
+queremos para un intervalo angosto—. 
+
+\begin{idea}
+\textbf{La idea de CRN:} simular las dos configuraciones con \textbf{los mismos
+números aleatorios}. Si a ambos sistemas les «toca» la misma secuencia de llegadas y
+de demandas de servicio, una réplica «con mala suerte» será mala para los dos, y una
+«con buena suerte» será buena para los dos: las salidas suben y bajan juntas
+$\Rightarrow$ correlación positiva $\Rightarrow$ menos varianza en la diferencia.
+\end{idea}
+
+\subsection{El detalle que lo arruina todo: la sincronización}
+CRN \textbf{no} es «usar la misma semilla y listo». Hay que garantizar que cada
+número aleatorio se use para \textbf{el mismo propósito} en ambos sistemas
+(\emph{sincronización}). Si en un sistema generamos primero las llegadas y luego las
+atenciones, y en el otro lo hacemos en orden distinto, los flujos de aleatoriedad se
+desalinean y la correlación se pierde —o, peor, se vuelve negativa—.
+
+\begin{lstlisting}[style=py]
+def simular(self, n, seed, cambiar_orden=False):
+    self.tiempo_espera_medio = []
+    for i in range(n):
+        self.rng = np.random.default_rng(seed=seed + i)   # misma semilla -> CRN
+        if cambiar_orden:
+            # Cambia el ORDEN de generacion: ROMPE la sincronizacion
+            self.tiempos_atencion = self.rng.exponential(1/self.tasa_atencion, self.n_clientes)
+            self.tiempos_llegadas = self.rng.exponential(1/self.tasa_llegada, self.n_clientes)
+        else:
+            # Orden consistente entre sistemas: sincronizacion CORRECTA
+            self.tiempos_llegadas = self.rng.exponential(1/self.tasa_llegada, self.n_clientes)
+            self.tiempos_atencion = self.rng.exponential(1/self.tasa_atencion, self.n_clientes)
+        self.tiempos_espera = np.zeros(self.n_clientes)
+        self.__simular_una_replica()
+\end{lstlisting}
+
+\paragraph{Experimento.} Comparamos $M/M/1$ ($\mu=10/9$) contra $M/M/2$
+($\mu=4{,}93/9$, casi equivalentes) en tres modos: CRN bien sincronizado, CRN con la
+sincronización rota (\texttt{cambiar\_orden=True}) y simulación independiente.
+Reportamos la \textbf{semi-amplitud} del intervalo pareado (más chico = mejor).
+
+\begin{table}[H]
+\centering
+\caption{Semi-amplitud del IC para la diferencia según el manejo de la aleatoriedad.
+El CRN bien hecho angosta el intervalo más de $10\times$; mal hecho es
+\textbf{peor} que simular independiente.}
+\label{tab:crn}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{c c c c}
+\toprule
+\textbf{Réplicas} & \textbf{CRN correcto} & \textbf{CRN mal sincronizado} & \textbf{Independiente} \\
+\midrule
+$100$  & $\mathbf{0{,}075}$ & $1{,}33$ & $1{,}07$ \\
+$500$  & $\mathbf{0{,}033}$ & $0{,}55$ & $0{,}48$ \\
+$1000$ & $\mathbf{0{,}022}$ & $0{,}39$ & $0{,}33$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{alerta}
+La columna del medio es la lección más valiosa del capítulo: \textbf{CRN mal
+sincronizado induce correlación \emph{negativa}} y deja el intervalo aún más ancho que
+el de simulación independiente. «Usé la misma semilla» no garantiza nada si el orden
+de consumo de los números no coincide. Verifique siempre la sincronización.
+\end{alerta}
+
+\begin{alerta}
+\textbf{Con CRN no se puede usar Welch.} El intervalo de Welch~\eqref{eq:welch}
+\emph{supone independencia} entre las dos muestras; al aplicar CRN las muestras están
+correlacionadas a propósito, por lo que Welch entrega un intervalo inválido. Bajo CRN
+\textbf{siempre} se usa el intervalo \emph{$t$ pareado}~\eqref{eq:tpareado}.
+\end{alerta}
+
+\subsection{Sincronizar cuando las distribuciones difieren}
+Si los dos sistemas usan la misma familia de distribuciones, basta la misma semilla
+con generadores separados por flujo. Si difieren (p.ej.\ uno exponencial y otro
+uniforme para el mismo evento), se sincroniza vía \textbf{transformada inversa}:
+generar un único $U\sim\mathrm{Unif}(0,1)$ común y mapearlo con $F_1^{-1}(U)$ y
+$F_2^{-1}(U)$ en cada sistema. Así el mismo «sorteo» $U$ alimenta el mismo evento en
+ambos, preservando la correlación.
+
+\section{Comparar múltiples sistemas}
+\label{sec:multiples}
+
+Con $k>2$ configuraciones aparece el \textbf{problema de comparaciones múltiples}: si
+cada intervalo tiene confianza $1-\alpha$, al mirar muchos a la vez la probabilidad de
+equivocarse \emph{en alguno} crece. La confianza \textbf{conjunta} se protege con la
+desigualdad de Bonferroni, repartiendo el error entre las comparaciones.
+
+\subsection{Un estándar contra todos}
+Caso típico: hay un sistema \textbf{estándar} (el actual) y $k-1$ alternativas; se
+quiere comparar cada alternativa contra el estándar. Son $k-1$ comparaciones, así que
+Bonferroni reparte:
+\begin{equation}\label{eq:bonf-std}
+\alpha' \;=\; \frac{\alpha}{k-1}
+\qquad\text{(cada IC se construye al nivel } \alpha'\text{).}
+\end{equation}
+Para una conclusión \textbf{unilateral} («¿es la alternativa mejor que el
+estándar?») se usa un límite de un lado con confianza individual
+$\beta=(1-\alpha)^{1/(k-1)}$:
+\begin{equation}\label{eq:unilateral}
+\mu_X-\mu_Y \;\le\; (\Xbar-\Ybar)+\sqrt{\,t_{1-\beta,\,n-1}^2\,\tfrac{S_X^2}{n}
++t_{1-\beta,\,m-1}^2\,\tfrac{S_Y^2}{m}\,}.
+\end{equation}
+
+\begin{lstlisting}[style=py]
+def intervalo_unilateral(X, Y, beta):
+    n, m = len(X), len(Y)
+    mediaX, mediaY = np.average(X), np.average(Y)
+    varianzaX, varianzaY = np.var(X, ddof=1), np.var(Y, ddof=1)
+    tx = st.t.ppf(1 - beta, df=n - 1)
+    ty = st.t.ppf(1 - beta, df=m - 1)
+    return mediaX - mediaY + np.sqrt(tx*tx*varianzaX/n + ty*ty*varianzaY/m)
+
+# ----- en el main -----
+alpha_prima = alpha / (k - 1)                 # Bonferroni
+beta        = np.power(1 - alpha, 1/(k - 1))  # confianza individual unilateral
+\end{lstlisting}
+
+\paragraph{Experimento.} Estándar $M/M/1$ ($\mu=10/9$) contra tres alternativas, con
+$3000$ réplicas. El límite unilateral decide «mejor/peor que el estándar»: si el
+límite superior de $\mu_{\text{alt}}-\mu_{\text{estándar}}$ es $<0$, la alternativa es
+mejor (espera menos).
+
+\begin{table}[H]
+\centering
+\caption{Estándar $M/M/1$ vs.\ tres alternativas (un estándar contra todos,
+Bonferroni con $k=4$). El IC pareado es para $\mu_{\text{estándar}}-\mu_{\text{alt}}$.}
+\label{tab:multiples}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l c c}
+\toprule
+\textbf{Alternativa} & \textbf{IC pareado (estándar $-$ alt.)} & \textbf{Veredicto} \\
+\midrule
+$M/M/2,\ \mu=4{,}93/9$ & contiene 0 & equivalente / no concluyente \\
+$M/M/2,\ \mu=5/9$      & $[0{,}181,\ 0{,}606]$ & \textbf{mejor} que el estándar \\
+$M/M/3,\ \mu=10/27$    & $[0{,}509,\ 0{,}931]$ & \textbf{mejor} que el estándar \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Todos contra todos}
+Si interesan \emph{todas} las parejas, hay $\binom{k}{2}=\tfrac{k(k-1)}2$
+comparaciones y Bonferroni reparte
+\begin{equation}\label{eq:bonf-all}
+\alpha' \;=\; \frac{2\alpha}{k(k-1)}.
+\end{equation}
+El costo estadístico crece rápido con $k$: cada intervalo debe ser más exigente, lo
+que motiva los procedimientos de \emph{ranking \& selection} de la
+Parte~\ref{cap:opt}, que seleccionan el mejor sin pagar todas las comparaciones por
+separado.
+
+\section{Alternativa no paramétrica: Mann–Whitney}
+\label{sec:mannwhitney}
+
+Los intervalos anteriores se apoyan en normalidad aproximada de las medias. Si las
+muestras son muy asimétricas o pequeñas, una opción robusta es el test de
+\textbf{Mann–Whitney U} (suma de rangos de Wilcoxon), que contrasta si una muestra
+tiende a producir valores mayores que otra \textbf{sin suponer normalidad}: se mezclan
+las observaciones, se rankean y se compara la suma de rangos de cada grupo.
+
+\begin{codigo}[\ttfamily mann-whitney-utest.py]
+El script implementa el estadístico $U$ a mano y lo valida contra
+\texttt{scipy.stats.mannwhitneyu}. Sobre dos muestras $N(0,1)$ ambas
+implementaciones coinciden y arrojan $p\approx0{,}98$: como es de esperar, \textbf{no}
+se detecta diferencia entre dos poblaciones idénticas.
+\end{codigo}
+
+\begin{idea}
+\textbf{Regla práctica de la Parte II.} ¿Datos pareables (mismas réplicas, ojalá con
+CRN)? $\to$ \textbf{$t$ pareado}. ¿Independientes y normales-ish? $\to$ \textbf{Welch}.
+¿$k>2$? $\to$ Bonferroni sobre los IC. ¿Sin normalidad? $\to$ \textbf{Mann–Whitney}.
+Y siempre que se pueda: \textbf{CRN bien sincronizado} para angostar los intervalos.
+\end{idea}
+
+% ======================================================================
+% ==================  CAPÍTULO 4 — OPTIMIZACIÓN  =======================
+% ======================================================================
+\chapter{Parte III — Optimización en simulación}
+\label{cap:opt}
+
+\begin{idea}
+La Parte II respondía «¿son diferentes estas configuraciones?». La Parte III da el
+salto natural: \textbf{«de \emph{todas} las configuraciones posibles, ¿cuál es la
+mejor?»}. Cuando el desempeño de cada configuración solo se conoce \textbf{simulando}
+—es decir, con ruido y a un costo computacional alto— estamos ante un problema de
+\textbf{optimización vía simulación} (\emph{simulation optimization}).
+\end{idea}
+
+\section{El problema de optimización vía simulación}
+\label{sec:problema-opt}
+
+Formalmente buscamos
+\begin{equation}\label{eq:opt}
+\min_{x\in\Theta}\; g(x)\;=\;\E\big[\,Y(x,\xi)\,\big],
+\end{equation}
+donde $x$ son las \textbf{variables de decisión} (número de servidores, política de
+inventario, umbrales, asignaciones\dots), $\Theta$ es el \textbf{espacio de
+soluciones factibles}, $\xi$ representa la aleatoriedad del modelo y $Y(x,\xi)$ es la
+salida de \textbf{una} corrida de simulación. El objetivo $g(x)$ es una
+\emph{esperanza} que no tenemos en forma cerrada: solo podemos \textbf{estimarla} con
+el promedio de réplicas,
+\[
+\bar Y(x)=\frac1n\sum_{j=1}^n Y(x,\xi_j)\;\xrightarrow[n\to\infty]{}\;g(x).
+\]
+
+Esto hace al problema fundamentalmente distinto de la optimización clásica:
+
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{El objetivo tiene ruido.} Cada evaluación $\bar Y(x)$ es una variable
+  aleatoria. Dos configuraciones pueden parecer distintas solo por azar muestral
+  (¡justo el problema de la Parte~II!).
+  \item \textbf{El objetivo es caro.} Cada evaluación puede tomar segundos o minutos.
+  No podemos evaluar millones de puntos ni calcular gradientes exactos.
+  \item \textbf{No hay fórmula ni derivadas.} El simulador es una «caja negra»: entra
+  $x$, sale $Y$. Sin estructura analítica que explotar.
+\end{itemize}
+
+\begin{idea}
+Por eso las tres partes de este manual son \textbf{una sola historia}: la
+optimización vía simulación necesita (i) \textbf{reducción de varianza} para que cada
+evaluación sea más precisa, (ii) \textbf{números aleatorios comunes} para comparar
+configuraciones de forma justa durante la búsqueda, y (iii) \textbf{procedimientos de
+comparación/selección} para decidir —con garantía estadística— cuál de las
+configuraciones evaluadas es realmente la mejor.
+\end{idea}
+
+\subsection{Taxonomía según el espacio de soluciones}
+La estrategia de optimización depende sobre todo de cómo es $\Theta$:
+
+\begin{table}[H]
+\centering
+\caption{Familias de métodos de optimización vía simulación según el espacio de
+decisión.}
+\label{tab:taxonomia}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabular}{p{3.5cm} p{5.2cm} p{4.6cm}}
+\toprule
+\textbf{Espacio $\Theta$} & \textbf{Situación} & \textbf{Métodos típicos} \\
+\midrule
+Finito y \emph{pequeño} ($k$ alternativas) & Hay pocas configuraciones candidatas y
+se quiere la mejor con garantía & \textbf{Ranking \& Selection} (este capítulo) \\
+Finito y \emph{grande} & Demasiadas combinaciones para evaluarlas todas &
+Metaheurísticas (AG, SA, tabú), optimización ordinal, OCBA \\
+Continuo & $x\in\mathbb{R}^d$, se busca un óptimo en una región & Aproximación
+estocástica (SPSA), superficie de respuesta, optimización bayesiana \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El caso «finito y pequeño» es el más importante para el curso y el más limpio
+conceptualmente: \textbf{seleccionar la mejor de $k$ alternativas es la forma más
+simple de optimización}. Es además exactamente el procedimiento de \emph{ranking \&
+selection} que aparece en el Capítulo~8, §4 de la materia. Lo tratamos en detalle a
+continuación.
+
+\section{Ranking \& Selection: elegir la mejor de \texorpdfstring{$k$}{k}}
+\label{sec:rs}
+
+Tenemos $k$ sistemas con medias desconocidas $\mu_1,\dots,\mu_k$ y queremos
+seleccionar el de \textbf{menor} media (p.ej.\ menor tiempo de espera o menor costo).
+El obstáculo es el ruido: con pocas réplicas podríamos elegir mal por azar. R\&S
+resuelve esto con dos ideas centrales.
+
+\subsection{Zona de indiferencia y probabilidad de selección correcta}
+No tiene sentido —ni es posible— distinguir dos sistemas cuyas medias difieren en una
+cantidad ínfima. El analista fija una \textbf{zona de indiferencia} $\delta>0$: la
+mínima diferencia que «vale la pena» detectar. El procedimiento garantiza entonces
+\begin{equation}\label{eq:pcs}
+P(\text{selección correcta})\;\ge\;1-\alpha
+\qquad\text{siempre que}\quad
+\mu_{(2)}-\mu_{(1)}\;\ge\;\delta,
+\end{equation}
+donde $\mu_{(1)}$ es la mejor media y $\mu_{(2)}$ la segunda mejor. Es decir: si el
+mejor sistema realmente le saca al menos $\delta$ al resto, lo encontraremos con
+probabilidad $\ge 1-\alpha$. Si la diferencia es menor que $\delta$, cualquiera de los
+sistemas «empatados» es una respuesta aceptable.
+
+\subsection{La estructura de dos etapas}
+Casi todos los procedimientos comparten el mismo esqueleto:
+
+\begin{receta}[\textbf{Procedimiento R\&S de dos etapas}]
+\begin{enumerate}[leftmargin=1.6em]
+  \item \textbf{Etapa 1 (piloto).} Simular $n_0$ réplicas de cada sistema (se
+  recomienda $n_0\ge 20$). Estimar las varianzas relevantes $S^2$.
+  \item \textbf{Tamaño de muestra.} Con esas varianzas, $\delta$ y una constante del
+  procedimiento, calcular cuántas réplicas \emph{totales} $N$ se necesitan para
+  cumplir~\eqref{eq:pcs}.
+  \item \textbf{Etapa 2.} Simular las $N-n_0$ réplicas faltantes de cada sistema.
+  \item \textbf{Selección.} Elegir el sistema con la mejor media muestral acumulada.
+  \item \textbf{Certificación (MCB).} Construir intervalos de comparación con el
+  mejor para reportar qué sistemas quedan «en contienda».
+\end{enumerate}
+\end{receta}
+
+La diferencia entre procedimientos está en \textbf{qué varianza usan} y \textbf{qué
+constante} multiplican.
+
+\subsection{Tres procedimientos}
+\label{sec:tres-proc}
+
+\paragraph{(1) Rinott — sistemas independientes.} El procedimiento clásico. Cada
+sistema se simula de forma \textbf{independiente} (sin CRN). El tamaño de muestra de
+cada sistema $i$ es
+\begin{equation}\label{eq:rinott}
+N_i \;=\; \max\!\left\{\, n_0+1,\;\left\lceil \frac{h^2\,S_i^2(n_0)}{\delta^2}\right\rceil \right\},
+\end{equation}
+donde $S_i^2(n_0)$ es la varianza muestral del sistema $i$ y $h$ es la
+\textbf{constante de Rinott}, que depende de $k$, de $P^*=1-\alpha$ y de $n_0$, y se
+lee de una tabla (Tabla~\ref{tab:rinott}). Como usa la varianza \emph{individual} de
+cada sistema, tiende a pedir muchas réplicas.
+
+\begin{table}[H]
+\centering
+\caption{Constante de Rinott $h$ (Tabla~10.11 de Law, 2015) para $P^*\in\{0{,}90,
+0{,}95\}$ con $n_0=20$. Crece con $k$: a más sistemas, más esfuerzo por la corrección
+de comparaciones múltiples.}
+\label{tab:rinott}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{c c c c c c c c c c}
+\toprule
+$P^*$ & $k{=}2$ & $k{=}3$ & $k{=}4$ & $k{=}5$ & $k{=}6$ & $k{=}7$ & $k{=}8$ & $k{=}9$ & $k{=}10$ \\
+\midrule
+$0{,}90$ & $1{,}896$ & $2{,}342$ & $2{,}583$ & $2{,}747$ & $2{,}870$ & $2{,}969$ & $3{,}051$ & $3{,}121$ & $3{,}182$ \\
+$0{,}95$ & $2{,}453$ & $2{,}872$ & $3{,}101$ & $3{,}258$ & $3{,}377$ & $3{,}472$ & $3{,}551$ & $3{,}619$ & $3{,}679$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{(2) Nelson--Matejcik — con CRN.} Diseñado para aprovechar
+\textbf{números aleatorios comunes} entre sistemas. Como CRN induce correlación
+positiva, la varianza de las \emph{diferencias} es menor, y el procedimiento usa esa
+varianza combinada (bajo un supuesto de estructura de covarianzas común) con su propia
+constante $g$ (otra tabla). Suele requerir muchas menos réplicas que Rinott cuando el
+CRN funciona.
+
+\paragraph{(3) Bonferroni con CRN — totalmente calculable.} Es el que implementa el
+script del curso y tiene la ventaja de \textbf{no necesitar tablas especiales}. Usa la
+varianza de las diferencias pareadas (gracias al CRN) y un \textbf{cuantil $t$} con
+corrección de Bonferroni. El tamaño de muestra es
+\begin{equation}\label{eq:bonf-rs}
+N \;=\; \max\!\left\{\, n_0,\;\left\lceil \max_{i<l}\frac{t_{1-\alpha/(k-1),\,n_0-1}^2\,S_{il}^2}{\delta^2}\right\rceil \right\},
+\qquad
+S_{il}^2=\widehat{\Var}(X_i-X_l),
+\end{equation}
+donde $S_{il}^2$ es la varianza muestral de las diferencias entre los sistemas $i$ y
+$l$ (estimada con CRN en la etapa piloto). Es ligeramente más conservador que
+Nelson--Matejcik, pero \textbf{trivial de programar}: el cuantil $t$ sale de
+\texttt{scipy} y no hace falta ninguna tabla.
+
+\begin{alerta}
+Las constantes $h$ (Rinott) y $g$ (Nelson--Matejcik) \textbf{ya incluyen} la
+corrección por comparar $k$ sistemas a la vez. No se debe «agregar» otra corrección de
+Bonferroni encima: se elige \emph{un} procedimiento y se usa su fórmula tal cual.
+\end{alerta}
+
+\subsection{Comparación múltiple con el mejor (MCB)}
+Tras seleccionar, no basta con decir «el ganador es el sistema 3». Los intervalos
+\textbf{MCB} (\emph{Multiple Comparisons with the Best}) reportan, para cada sistema
+$i$, una cota de $\mu_i-\min_{l\ne i}\mu_l$:
+\begin{equation}\label{eq:mcb}
+\Big[\;\min\big(0,\ \Xbar_i-\textstyle\min_{l\ne i}\Xbar_l-\delta\big),\ \
+\max\big(0,\ \Xbar_i-\min_{l\ne i}\Xbar_l+\delta\big)\;\Big].
+\end{equation}
+Si la cota inferior de un sistema es $<0$, ese sistema \textbf{sigue en contienda}
+para ser el mejor (no se puede descartar dentro de la zona de indiferencia). Si varios
+sistemas tienen cota inferior negativa, están \textbf{estadísticamente empatados}.
+
+\subsection{Implementación: R\&S Bonferroni con CRN}
+\label{sec:rs-codigo}
+
+\begin{codigo}[\ttfamily ranking-and-selection.py]
+El corazón del procedimiento son dos funciones: una estima la varianza de las
+diferencias pareadas (aprovechando el CRN) y otra construye los intervalos MCB. El
+\texttt{main} ejecuta las dos etapas.
+\end{codigo}
+
+\begin{lstlisting}[style=py]
+def varianzas_diferencias(datos):
+    # S^2 de las diferencias pareadas (CRN) para cada par i<l
+    k, n = len(datos), len(datos[0])
+    x_bar = np.mean(datos, axis=1)
+    varianzas = np.zeros(int(k*(k-1)/2)); index = 0
+    for i in range(k):
+        for l in range(i+1, k):
+            varianzas[index] = np.sum((datos[i] - datos[l] - x_bar[i] + x_bar[l])**2)/(n-1)
+            index += 1
+    return varianzas
+
+def intervalos_MCB(x_bar, delta):     # comparacion con el mejor (minimizacion)
+    k = len(x_bar); IC = []
+    for i in range(k):
+        otros = x_bar.copy(); otros[i] = 100000      # excluir el propio sistema
+        minimo = np.min(otros)
+        IC.append([min(0, x_bar[i] - minimo - delta), max(0, x_bar[i] - minimo + delta)])
+    return IC
+\end{lstlisting}
+
+\begin{lstlisting}[style=py]
+# ---------- Etapa 1: piloto con CRN (misma semilla para todos) ----------
+n0, delta, alpha = 20, 0.05, 0.10
+datos = np.zeros((k, n0))
+for i in range(k):
+    sistemas[i].simular(n=n0, seed=2133)     # MISMA seed => CRN entre sistemas
+    datos[i] = sistemas[i].get_datos()
+
+# ---------- Tamano de muestra (Bonferroni con CRN) ----------
+S2 = varianzas_diferencias(datos)
+t  = st.t.ppf(1 - alpha/(k-1), df=n0-1)       # cuantil t corregido, sin tablas
+n  = int(np.max([n0, np.ceil(np.max(S2 * t*t / (delta*delta)))]))
+
+# ---------- Etapa 2 + seleccion ----------
+metricas = np.zeros(k)
+for i in range(k):
+    sistemas[i].simular(n=n, seed=2133)
+    metricas[i] = np.mean(sistemas[i].get_datos())
+mejor = int(np.argmin(metricas))              # el de menor tiempo de espera
+ic = intervalos_MCB(metricas, delta)          # certificacion MCB
+\end{lstlisting}
+
+\paragraph{Experimento.} Cuatro colas candidatas ($M/M/1$, dos $M/M/2$ y un $M/M/3$),
+$\delta=0{,}05$, $\alpha=0{,}10$, $n_0=20$.
+
+\begin{table}[H]
+\centering
+\caption{Salida de R\&S. El piloto fija $N=262$ réplicas; con ellas se elige el
+$M/M/3$ y los intervalos MCB muestran que dos sistemas quedan empatados.}
+\label{tab:rs}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{l c c c}
+\toprule
+\textbf{Sistema} & \textbf{Media piloto ($n_0{=}20$)} & \textbf{Media final ($N{=}262$)} & \textbf{IC MCB} \\
+\midrule
+$M/M/1\ (\mu{=}1{,}11)$ & $5{,}05$ & $5{,}34$ & $[\phantom{-}0{,}000,\ 0{,}518]$ \\
+$M/M/2\ (\mu{=}0{,}55)$ & $5{,}14$ & $5{,}36$ & $[\phantom{-}0{,}000,\ 0{,}535]$ \\
+$M/M/2\ (\mu{=}0{,}56)$ & $4{,}62$ & $4{,}92$ & $[-0{,}004,\ 0{,}096]$ \\
+$\mathbf{M/M/3\ (\mu{=}0{,}37)}$ & $\mathbf{4{,}62}$ & $\mathbf{4{,}87}$ & $[-0{,}096,\ 0{,}004]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{idea}
+El $M/M/3$ gana (menor espera, $4{,}87$), pero su intervalo MCB y el del segundo
+$M/M/2$ \textbf{cruzan el cero}: dentro de la zona de indiferencia $\delta=0{,}05$
+están \textbf{empatados}. La conclusión honesta no es «el $M/M/3$ es el mejor sin
+duda», sino «el mejor es uno de estos dos, y son indistinguibles a este nivel de
+precisión». Eso es exactamente lo que R\&S permite afirmar con rigor.
+\end{idea}
+
+\section{Más allá de R\&S: buscar en espacios grandes}
+\label{sec:mas-alla}
+
+R\&S resuelve el caso de pocas alternativas enumerables. Cuando $\Theta$ es enorme o
+continuo, evaluar todo es imposible y se necesita \textbf{buscar}. Un panorama de las
+grandes familias:
+
+\paragraph{Metaheurísticas.} Algoritmos de búsqueda que exploran $\Theta$ sin requerir
+derivadas: \textbf{algoritmos genéticos}, \textbf{recocido simulado} (\emph{simulated
+annealing}), \textbf{búsqueda tabú} y dispersa. Son la base de paquetes comerciales
+como \textbf{OptQuest}. No dan garantía de optimalidad global, pero funcionan bien en
+problemas combinatorios grandes. Su talón de Aquiles es el ruido: como cada evaluación
+es estocástica, conviene «limpiar» las soluciones finalistas con R\&S.
+
+\paragraph{Optimización ordinal y OCBA.} A veces no necesitamos el \emph{valor} exacto
+de cada configuración, solo \textbf{su orden} (cuál es mejor). La optimización ordinal
+explota que ordenar es mucho más fácil que estimar con precisión. El
+\textbf{\emph{Optimal Computing Budget Allocation} (OCBA)} reparte un presupuesto fijo
+de réplicas entre las configuraciones de forma \emph{secuencial}, asignando más
+réplicas a los candidatos más prometedores y ambiguos (proporcional al cuadrado de la
+razón ruido/señal). En el modelo de inventario de Law, OCBA logró la misma probabilidad
+de selección correcta que el procedimiento de Rinott con cerca de un $45\%$ menos de
+cómputo.
+
+\paragraph{Metamodelos y superficie de respuesta.} En vez de optimizar el simulador
+directamente, se ajusta un \textbf{modelo sustituto} (\emph{metamodelo}) barato que
+aproxima $g(x)$: regresión polinomial (\textbf{metodología de superficie de respuesta,
+RSM}), \emph{kriging}/procesos gaussianos, o redes. Luego se optimiza el metamodelo y
+se simula solo en los puntos prometedores. La \textbf{optimización bayesiana} formaliza
+esto: un proceso gaussiano modela $g$ y una función de adquisición decide dónde simular
+a continuación, equilibrando exploración y explotación —ideal cuando cada evaluación es
+muy cara.
+
+\paragraph{Aproximación estocástica.} Para $\Theta$ continuo, son el análogo ruidoso
+del descenso de gradiente. \textbf{Robbins--Monro} ajusta $x$ con observaciones
+ruidosas del gradiente; \textbf{Kiefer--Wolfowitz} estima el gradiente por diferencias
+finitas; y \textbf{SPSA} (\emph{Simultaneous Perturbation Stochastic Approximation})
+lo hace perturbando \emph{todas} las coordenadas a la vez, necesitando solo dos
+evaluaciones por iteración sin importar la dimensión.
+
+\paragraph{Aproximación por promedios muestrales (SAA).} Se «congela» un conjunto de
+escenarios aleatorios $\xi_1,\dots,\xi_N$ y se optimiza el promedio determinista
+$\frac1N\sum_j Y(x,\xi_j)$ con herramientas de optimización clásica, repitiendo con
+distintas muestras para acotar el óptimo. Convierte un problema estocástico en una
+secuencia de problemas deterministas.
+
+\begin{idea}
+\textbf{Dónde encajan las tres partes en el ciclo de optimización.} Cualquiera sea el
+buscador, las técnicas de este manual lo potencian: \textbf{CRN} se usa para comparar
+configuraciones de forma justa en cada iteración de la búsqueda (mismos escenarios para
+todos los candidatos); la \textbf{reducción de varianza} hace que cada evaluación
+$\bar Y(x)$ sea más precisa con menos réplicas; y \textbf{R\&S} se aplica al final para
+certificar, con garantía estadística, que la configuración devuelta es de verdad la
+mejor entre las simuladas.
+\end{idea}
+
+\section{Ejemplo integrador: dotación óptima de servidores}
+\label{sec:integrador}
+
+Cerramos la Parte~III con un problema que \textbf{usa las tres partes a la vez}. Un
+centro de atención recibe clientes a tasa $\lambda=1$. Cada servidor atiende a tasa
+$\mu=0{,}4$, de modo que la carga ofrecida es $a=\lambda/\mu=2{,}5$ (se necesitan al
+menos $3$ servidores para estabilidad). Cada servidor cuesta y, a la vez, hacer
+esperar a los clientes cuesta. El \textbf{costo total} por réplica combina ambos:
+\begin{equation}\label{eq:costo}
+\text{Costo}(c)\;=\;\underbrace{c_{\text{serv}}\cdot c}_{\text{dotación}}
+\;+\;\underbrace{c_{\text{esp}}\cdot W_q(c)}_{\text{penalidad por espera}},
+\qquad c_{\text{serv}}=1,\ c_{\text{esp}}=2,
+\end{equation}
+donde $W_q(c)$ es el tiempo medio de espera en cola con $c$ servidores. El problema de
+optimización es
+\[
+\min_{c\in\{3,4,5,6,7\}}\;\E\big[\text{Costo}(c)\big].
+\]
+Hay tensión: pocos servidores son baratos pero generan colas largas (penalidad alta);
+muchos servidores eliminan la cola pero son caros. El óptimo está \emph{en el
+interior}.
+
+\paragraph{Cómo se usan las tres partes.}
+\begin{itemize}[leftmargin=1.4em]
+  \item \textbf{Parte I/II — CRN entre configuraciones:} todas las dotaciones $c$ se
+  evalúan con \textbf{la misma semilla por réplica}, así la réplica $j$ enfrenta a
+  todos los $c$ a la misma secuencia de llegadas y demandas de servicio. Las
+  diferencias de costo entre dotaciones se estiman con mínima varianza.
+  \item \textbf{Parte III — R\&S:} no nos quedamos con el $c$ de menor costo muestral
+  «a ojo»; un procedimiento de dos etapas calcula cuántas réplicas hacen falta y
+  certifica con MCB cuál dotación es óptima.
+\end{itemize}
+
+\begin{codigo}[\ttfamily optimizacion-dotacion.py]
+El modelo $M/M/c$ reusa la estructura SimPy del simulador base. La clave está en (i)
+generar las v.a.\ en el mismo orden con la misma semilla (CRN) y (ii) envolver el costo
+y el procedimiento R\&S alrededor del barrido en $c$.
+\end{codigo}
+
+\begin{lstlisting}[style=py]
+def costo_por_replica(wq, c, costo_servidor, costo_espera):
+    return costo_servidor * c + costo_espera * wq      # vector por replica
+
+# ---------- Etapa 1: piloto con CRN (mismo seed para todo c) ----------
+candidatos_c = [3, 4, 5, 6, 7]
+costos0 = np.zeros((k, n0))
+for idx, c in enumerate(candidatos_c):
+    wq = sistemas[idx].simular_guardando(n=n0, seed=seed)   # CRN entre dotaciones
+    costos0[idx] = costo_por_replica(wq, c, costo_servidor, costo_espera)
+
+# ---------- Tamano de muestra (R&S Bonferroni con CRN) ----------
+S2 = varianzas_diferencias(costos0)
+t  = st.t.ppf(1 - alpha/(k-1), df=n0-1)
+n_req = int(np.max([n0, np.ceil(np.max(S2 * t*t / (delta*delta)))]))
+
+# ---------- Etapa 2 + seleccion + certificacion ----------
+costos = np.zeros(k)
+for idx, c in enumerate(candidatos_c):
+    wq = sistemas[idx].simular_guardando(n=n_req, seed=seed)
+    costos[idx] = np.mean(costo_por_replica(wq, c, costo_servidor, costo_espera))
+c_opt = candidatos_c[int(np.argmin(costos))]
+ic = intervalos_MCB(costos, delta)             # MCB sobre el costo
+\end{lstlisting}
+
+\paragraph{Resultado.} El piloto ($n_0=30$) determina que se necesitan $N=1394$
+réplicas. Con ellas, el costo dibuja la clásica curva en «U» con óptimo interior:
+
+\begin{table}[H]
+\centering
+\caption{Costo esperado por dotación ($N=1394$ réplicas, CRN). El óptimo es
+$c^\ast=4$; los intervalos MCB confirman que es el \emph{único} mejor (su cota
+inferior es negativa y la de todos los demás es $0$).}
+\label{tab:opt-dotacion}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{c c c c l}
+\toprule
+\textbf{Servidores $c$} & \textbf{$\E[W_q]$} & \textbf{Costo esperado} & \textbf{IC MCB} & \\
+\midrule
+$3$ & $2{,}271$ & $7{,}541$ & $[\phantom{-}0{,}000,\ 2{,}739]$ & cola cara \\
+$\mathbf{4}$ & $\mathbf{0{,}451}$ & $\mathbf{4{,}902}$ & $[-0{,}422,\ 0{,}000]$ & \textbf{óptimo} \\
+$5$ & $0{,}112$ & $5{,}224$ & $[\phantom{-}0{,}000,\ 0{,}422]$ & sobredotado \\
+$6$ & $0{,}029$ & $6{,}058$ & $[\phantom{-}0{,}000,\ 1{,}255]$ & sobredotado \\
+$7$ & $0{,}007$ & $7{,}014$ & $[\phantom{-}0{,}000,\ 2{,}212]$ & sobredotado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{idea}
+La tabla cuenta toda la historia de la optimización vía simulación: con $c=3$ el
+sistema apenas es estable y la espera domina el costo; al pasar a $c=4$ la espera cae
+drásticamente y el costo toca su mínimo; de ahí en adelante agregar servidores solo
+suma costo fijo sin beneficio. El procedimiento R\&S, alimentado con evaluaciones CRN,
+no solo \emph{encuentra} $c^\ast=4$ sino que \textbf{certifica} —vía MCB— que es la
+única dotación óptima dentro de la zona de indiferencia. Reducción de varianza,
+comparación con números aleatorios comunes y selección con garantía estadística,
+trabajando juntas.
+\end{idea}
+
+% ======================================================================
+% ==============  CAPÍTULO 5 — RECETARIO Y CIERRE  =====================
+% ======================================================================
+\chapter{Recetario, errores comunes y cierre}
+\label{cap:cierre}
+
+Este capítulo final condensa el manual en herramientas de consulta rápida para usar
+\emph{durante} la tarea: un árbol de decisión, las fórmulas clave y un catálogo de
+errores que cuestan puntos.
+
+\section{Árbol de decisión: ¿qué técnica usar?}
+\label{sec:arbol}
+
+\begin{receta}[\textbf{¿Qué quiero hacer?}]
+\textbf{A. Estimar mejor el desempeño de UN sistema} (Parte I)
+\begin{itemize}[leftmargin=1.4em]
+  \item ¿La salida es \emph{monótona} en los inputs aleatorios? $\to$
+  \textbf{variables antitéticas}.
+  \item ¿Hay un input $Y$ muy correlacionado con la salida y de media conocida? $\to$
+  \textbf{variables de control} (recuerde dividir la muestra para estimar $c^\ast$).
+  \item ¿La salida depende fuerte de un factor $Y$ con pocos niveles de probabilidad
+  conocida? $\to$ \textbf{muestreo estratificado} (Neyman si puede estimar las
+  $\sigma_i$).
+  \item ¿Existe una variable de estado $Z$ con $\E(X\mid Z)$ \emph{analítica}? $\to$
+  \textbf{condicionar}.
+\end{itemize}
+
+\textbf{B. Saber si DOS o más configuraciones difieren} (Parte II)
+\begin{itemize}[leftmargin=1.4em]
+  \item Datos pareables (mismas réplicas) $\to$ \textbf{$t$ pareado} $+$ \textbf{CRN}
+  bien sincronizado.
+  \item Datos independientes y aproximadamente normales $\to$ \textbf{Welch}
+  (\emph{nunca} junto con CRN).
+  \item $k>2$ sistemas $\to$ \textbf{Bonferroni} sobre los IC ($\alpha'=\alpha/(k-1)$
+  estándar-vs-todos; $\alpha'=2\alpha/[k(k-1)]$ todos-vs-todos).
+  \item Sin supuesto de normalidad $\to$ \textbf{Mann--Whitney}.
+\end{itemize}
+
+\textbf{C. Encontrar la MEJOR configuración} (Parte III)
+\begin{itemize}[leftmargin=1.4em]
+  \item Pocas alternativas enumerables $\to$ \textbf{Ranking \& Selection} (Rinott si
+  independientes; Bonferroni/Nelson--Matejcik si CRN) $+$ \textbf{MCB}.
+  \item Muchas alternativas o espacio continuo $\to$ \textbf{metaheurísticas /
+  metamodelos / aproximación estocástica}, con CRN en la búsqueda y R\&S al final.
+\end{itemize}
+\end{receta}
+
+\section{Fórmulas clave}
+\label{sec:formulas}
+
+\begin{table}[H]
+\centering
+\caption{Resumen de fórmulas del manual.}
+\label{tab:formulas}
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{p{4.6cm} p{9.4cm}}
+\toprule
+\textbf{Concepto} & \textbf{Fórmula} \\
+\midrule
+Varianza de una suma & $\Var(X+Y)=\Var(X)+\Var(Y)+2\Cov(X,Y)$ \\
+Control óptimo & $c^\ast=-\dfrac{\Cov(X,Y)}{\Var(Y)}$,\quad
+$\dfrac{\Var(X_c)}{\Var(X)}=1-\Corr(X,Y)^2$ \\
+Estratificación (Neyman) & $n_i^\ast=n\,\dfrac{p_i\,\sigma_i}{\sum_l p_l\,\sigma_l}$ \\
+Esperanza / varianza total & $\E(X)=\E(\E(X\mid Z))$;\ \
+$\Var(X)=\E(\Var(X\mid Z))+\Var(\E(X\mid Z))$ \\
+IC $t$ pareado & $\Zbar(n)\pm z_{1-\alpha/2}\sqrt{S_Z^2(n)/n}$,\ \ $Z=X-Y$ \\
+IC de Welch & $(\Xbar-\Ybar)\pm z_{1-\alpha/2}\sqrt{S_X^2/n+S_Y^2/m}$ \\
+Varianza de la diferencia (CRN) & $\Var(X-Y)=\Var(X)+\Var(Y)-2\Cov(X,Y)$ \\
+R\&S — Rinott & $N_i=\max\{n_0+1,\ \lceil h^2 S_i^2(n_0)/\delta^2\rceil\}$ \\
+R\&S — Bonferroni/CRN & $N=\max\{n_0,\ \lceil \max_{i<l} t^2 S_{il}^2/\delta^2\rceil\}$,\ \
+$t=t_{1-\alpha/(k-1),\,n_0-1}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Errores comunes que cuestan puntos}
+\label{sec:errores}
+
+\begin{alerta}[\textbf{Reducción de varianza}]
+\begin{itemize}[leftmargin=1.4em]
+  \item Usar \textbf{antitéticas con una salida no monótona}: la varianza puede
+  \emph{aumentar} (lo vimos con $\cos(2\pi x)$). Verifique la monotonía primero.
+  \item Olvidar la \textbf{división de muestra} al estimar $c^\ast$ en variables de
+  control: se introduce sesgo porque el mismo dato estima $c^\ast$ y la media.
+  \item Reportar la reducción comparando varianzas con \emph{distinto} número de
+  réplicas. Compare siempre $S^2(n)$ (la varianza de los datos), no la varianza del
+  estimador, para que sea una comparación justa.
+\end{itemize}
+\end{alerta}
+
+\begin{alerta}[\textbf{Comparación de configuraciones}]
+\begin{itemize}[leftmargin=1.4em]
+  \item Concluir que «A es mejor que B» porque su promedio es menor, \textbf{sin
+  intervalo de confianza}. Si el IC de la diferencia contiene al 0, no hay evidencia.
+  \item \textbf{CRN mal sincronizado}: misma semilla pero distinto orden de consumo de
+  los números. Induce correlación negativa y \emph{empeora} la varianza respecto de
+  simular independiente.
+  \item Usar \textbf{Welch junto con CRN}: Welch supone independencia; con CRN las
+  muestras están correlacionadas. Bajo CRN se usa siempre el $t$ pareado.
+  \item Comparar $k>2$ sistemas sin \textbf{corrección de Bonferroni}: la confianza
+  conjunta se degrada y aumentan los falsos positivos.
+\end{itemize}
+\end{alerta}
+
+\begin{alerta}[\textbf{Optimización}]
+\begin{itemize}[leftmargin=1.4em]
+  \item Elegir el «mejor» por su media muestral \textbf{sin R\&S}: con ruido se
+  selecciona mal. Use el procedimiento de dos etapas y reporte MCB.
+  \item Ignorar la \textbf{zona de indiferencia}: sin $\delta$ el problema es mal
+  planteado (no se puede distinguir lo indistinguible) y el tamaño de muestra explota.
+  \item Agregar una corrección de Bonferroni \emph{encima} de la constante $h$ o $g$:
+  esas constantes ya corrigen por las $k$ comparaciones.
+  \item No usar \textbf{CRN entre configuraciones} durante la búsqueda: se desperdicia
+  la mayor fuente de reducción de varianza al comparar.
+\end{itemize}
+\end{alerta}
+
+\section{Cierre}
+\label{sec:final}
+
+Las tres partes de este manual no son temas separados sino un mismo arco. La
+\textbf{reducción de varianza} (Parte~I) nos enseñó a extraer más precisión de cada
+réplica explotando la estructura del modelo. La \textbf{comparación de configuraciones}
+(Parte~II) convirtió esa precisión en decisiones estadísticamente válidas sobre si dos
+sistemas difieren, con los \textbf{números aleatorios comunes} como herramienta
+estrella. Y la \textbf{optimización} (Parte~III) cerró el círculo: buscar la mejor
+configuración es comparar y seleccionar a gran escala, apoyándose en todo lo anterior.
+
+\begin{idea}
+Si tuviera que llevarse una sola frase: \textbf{en simulación, la varianza es el
+enemigo y la correlación es el arma}. Reducir varianza, inducir correlación positiva
+entre configuraciones (CRN) y controlar el error de comparar muchas alternativas
+(Bonferroni, R\&S) son tres caras del mismo principio. Domínelo y la tarea —y la
+simulación en general— se vuelve un problema bien planteado.
+\end{idea}
+
+% ======================================================================
+% =========================  REFERENCIAS  ==============================
+% ======================================================================
+\chapter*{Referencias}
+\addcontentsline{toc}{chapter}{Referencias}
+\markboth{REFERENCIAS}{REFERENCIAS}
+
+\begin{itemize}[leftmargin=1.6em]
+  \item Castro, M. \emph{Apuntes del curso ICS2133 — Modelación y Simulación de
+  Sistemas Estocásticos: Capítulo 7 (Reducción de Varianza) y Capítulo 8 (Comparación
+  de Configuraciones)}. Pontificia Universidad Católica de Chile.
+  \item Ross, S.~M. (2023). \emph{Simulation} (6\textsuperscript{a} ed.). Academic
+  Press. [Cap.\ 9: técnicas de reducción de varianza.]
+  \item Law, A.~M. (2015). \emph{Simulation Modeling and Analysis}
+  (5\textsuperscript{a} ed.). McGraw-Hill. [Cap.\ 10: comparación de configuraciones y
+  ranking \& selection, Tablas 10.11--10.12; Cap.\ 11: técnicas de reducción de
+  varianza; Cap.\ 12: optimización vía simulación y OptQuest.]
+  \item Banks, J.\ (Ed.) (1998). \emph{Handbook of Simulation}. John Wiley \& Sons.
+  [Cap.\ 8: análisis de salida y comparación de sistemas.]
+  \item Fu, M.~C. (Ed.) (2015). \emph{Handbook of Simulation Optimization}. Springer.
+  [Panorama de metaheurísticas, metamodelos y aproximación estocástica.]
+  \item Kim, S.-H.\ \& Nelson, B.~L. (2006). Selection procedures for simulation. En
+  \emph{Handbooks in Operations Research and Management Science}, vol.\ 13.
+  \item Chen, C.-H., Lin, J., Yücesan, E.\ \& Chick, S.~E. (2000). Simulation budget
+  allocation for further enhancing the efficiency of ordinal optimization (OCBA).
+  \emph{Discrete Event Dynamic Systems}, 10(3).
+\end{itemize}
+
+\end{document}

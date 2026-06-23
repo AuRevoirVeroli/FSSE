@@ -1,0 +1,1021 @@
+\documentclass[12pt]{article}
+
+% Margen de 1 pulgada por lado
+\usepackage[margin=1in]{geometry}
+% Incluye gráficas
+\usepackage{graphicx}
+\usepackage{booktabs}
+% Packages para matemáticas, por la American Mathematical Society
+\usepackage{amssymb}
+\usepackage{amsmath}
+% \usepackage{enumitem}
+\usepackage{xcolor}
+% \usepackage{titlesec} % Para \subsubsubsection
+% Para las tablas
+\usepackage{float}
+% Para las referencias
+\usepackage{hyperref}
+\usepackage{pgffor}   % El motor que permite usar el bucle \foreach
+\usepackage{caption}  % Recomendado para que el espaciado de los pies de foto sea mejor
+\usepackage{subcaption}
+% --- CONFIGURACIÓN DE BIBLIOGRAFÍA ---
+% Usamos estilo APA, que es el que más se asemeja a tus referencias originales
+\usepackage[backend=biber, style=apa]{biblatex}
+\addbibresource{referencias.bib} % Conecta este archivo con tu base de datos .bib
+\usepackage{siunitx}  % Para alinear números por el punto decimal
+\usepackage{threeparttable} % Fundamental para notas al pie perfectamente alineadas con la tabla
+\usepackage{tabularx} % Para tablas que se ajustan al ancho del texto (columna tipo X)
+\usepackage{xltabular}
+% Configuración de siunitx
+\sisetup{
+    output-decimal-marker = {.}, % Mantiene el punto como separador decimal
+    group-digits = true,         % Agrupa los miles
+    group-separator = {\,},      % Usa un espacio fino para separar miles (estándar ISO)
+}
+
+\usepackage{listings}
+
+\renewcommand{\arraystretch}{1.2}% for the vertical padding
+
+% Desactivar hyphenation
+\usepackage[none]{hyphenat}
+% Saltar entre párrafos - sin sangrías
+\usepackage{parskip}
+% Español y UTF-8
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+%\usepackage{flexisym}
+\usepackage{lmodern}% http://ctan.org/pkg/lm
+\newcommand{\latinword}[1]{\textsf{\itshape #1}}%
+% Links en el documento
+\usepackage{hyperref}
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+\setlength{\parindent}{2em}
+
+% tcolorbox permite crear marcos estilizados para las capturas
+\usepackage[most]{tcolorbox}
+
+% Definición de un estilo para las capturas de pantalla
+\newtcolorbox{screenshot}[1]{
+    colback=white,      % Fondo blanco
+    colframe=gray!30,   % Borde gris claro
+    boxrule=0.5pt,      % Grosor del borde
+    arc=2mm,            % Esquinas redondeadas
+    title=#1,           % Título opcional
+    fonttitle=\sffamily\bfseries,
+    coltitle=black,
+    colbacktitle=gray!10,
+    enhanced,
+    shadow={2mm}{-2mm}{0mm}{black!10} % Sombra suave
+}
+
+% Definición del entorno personalizado "reflexion"
+\newtcolorbox{reflexion}{
+    enhanced,              % Activa opciones gráficas avanzadas
+    breakable,             % Permite que la caja se corte si hay un salto de página
+    colback=gray!10!white, % Color de fondo: gris claro (10% gris, 90% blanco)
+    colframe=gray!60!black,% Color del borde exterior
+    boxrule=0.5pt,         % Grosor de la línea del borde
+    arc=2pt,               % Radio de curvatura de las esquinas (ligeramente redondeadas)
+    left=3mm,              % Margen interno izquierdo
+    right=3mm,             % Margen interno derecho
+    top=2mm,               % Margen interno superior
+    bottom=2mm,            % Margen interno inferior
+    drop fuzzy shadow,     % (Opcional) Añade una sombra suave para destacar la caja
+    % title=\textbf{Reflexión Antigua}, % Descomenta esta línea si deseas un título en la caja
+}
+
+% --- Links y Navegación (Siempre al final) ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=black % Las citas en APA suelen ir en negro
+}
+
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Exp}[1]{\mathcal{E}_{#1}}
+\newcommand{\List}[1]{\mathcal{L}_{#1}}
+\newcommand{\EN}{\Exp{\N}}
+\newcommand{\LN}{\List{\N}}
+
+\newcommand{\lb}{\\~\\}
+\newcommand{\eop}{_{\square}}
+\newcommand{\hsig}{\hat{\sigma}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\leftrightarrow}
+\newcommand{\lrinline}{\text{\textbf{ --- }}}
+
+\newenvironment{itemsolution}{
+    \color{blue}
+    \textbf{Solución:}
+}{
+}
+
+\begin{document}
+
+\thispagestyle{empty}
+% Membrete
+% PUC-ING-DCC-IIC1103
+\begin{minipage}{2.3cm}
+\includegraphics[width=2cm]{logo.pdf}
+\vspace{0.5cm} % Altura de la corona del logo, así el texto queda alineado verticalmente con el círculo del logo.
+\end{minipage}
+\begin{minipage}{\linewidth}
+\textsc{\raggedright \footnotesize
+Pontificia Universidad Católica de Chile \\
+Facultad de Ingeniería \\
+ICS2133 - Fundamentos de Simulación de Sistemas Estocásticos 2026'1 \\}
+\end{minipage}
+
+
+\begin{center}
+\vspace{0.5cm}
+{\huge\bf Tarea 2}\\
+\vspace{0.2cm}
+12 de mayo del 2026\\
+\vspace{0.2cm}
+{\footnotesize
+\setlength{\tabcolsep}{0.2em} % for the horizontal padding
+{\renewcommand{\arraystretch}{1}% for the vertical padding
+\hspace{3cm}\begin{tabular}{r l}
+    Estudiante: Oliver Marcelo Duarte López
+\end{tabular}
+}
+}
+\vspace{0.2cm}
+\rule{\textwidth}{0.05mm}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Declaración de uso de Inteligencia Artificial}
+
+De acuerdo con los lineamientos del curso respecto a la integridad académica, declaro que en el desarrollo de este trabajo se utilizó un modelo de Inteligencia Artificial (Claude) estrictamente como herramienta de apoyo, consulta y revisión. El planteamiento matemático, el desarrollo del código y la interpretación de los resultados son de mi autoría.
+
+El uso de la IA se limitó a las siguientes tareas específicas:
+
+\begin{itemize}
+    \item \textbf{Depuración de errores (Debugging)} (Parte 1): Se utilizó para debuggear partes del código como cuando en vez de llamar al proceso de esperar y cargar buques (\texttt{self.\_\_esperar\_y\_cargar\_buque()}), lo estaba esperando con \texttt{yield}. Entre otras situaciones más.
+
+    \item \textbf{Revisión de informe} (Parte 2): Se utilizó para revisar la completitud del desarrollo escrito de la Parte 2, verificando que se cubrieran todos los requisitos del enunciado (procedimiento, parámetros, interpretación y replicabilidad).
+
+    \item \textbf{Apoyo en redacción} (Parte 2): Se utilizó para mejorar la redacción de las hipótesis formales $H_0$ y $H_1$ de ambos tests, la justificación de la métrica de estadía de buques, y la nota aclaratoria del bloque de reflexión sobre la versión anterior del modelo.
+
+    \item \textbf{Consulta de conceptos y procedimientos} (Parte 3): se consultó para clarificar el procedimiento de cada inciso (métodos analítico y secuencial, bootstrap, fórmula para estimación de probabilidades) antes de desarrollar el código y el informe.
+    
+    \item \textbf{Revisión del desarrollo e identificación de omisiones} (Parte 3): se utilizó para revisar el informe redactado y verificar que cubriera todos los requisitos del enunciado, identificando la ausencia de las instrucciones de replicación exigidas por la tarea.
+    
+    \item \textbf{Apoyo en redacción} (Parte 3): se utilizó para mejorar la redacción en el párrafo de instrucciones de replicación al inicio de la Parte 3.
+
+    \item \textbf{Aclaración de conceptos teóricos} (Parte 4, Incisos a y b): Se consultó al modelo para clarificar el funcionamiento del Método de \textbf{Welch} y el Método de \textbf{Replication-Deletion}, incluyendo la adaptación del Método de Welch para estimar una probabilidad en lugar de una media.
+    
+    \item \textbf{Revisión de justificaciones y detección de errores} (Parte 4, Incisos a y b): Se utilizó el modelo para revisar el desarrollo escrito de ambos incisos, identificando inconsistencias (como la contradicción en el valor de $n'$) y errores conceptuales (como el uso incorrecto del cuantil normal en lugar del cuantil $t$-Student).
+    
+    \item \textbf{Apoyo en redacción y estilo} (Parte 4, Incisos a y b): Se recibió orientación 
+    sobre cómo estructurar y presentar la verificación de la restricción $w \leq \lfloor m/4 \rfloor$.
+    
+    \item \textbf{Generación de plantilla \LaTeX} (Parte 4, Inciso a): Se solicitó al modelo 
+    una tabla en formato \LaTeX\ para reportar la verificación de la restricción de la 
+    ventana $w$, cuyos valores fueron completados por mi persona a partir de los resultados 
+    propios del script.
+
+    \textbf{Apoyo en programación menor} (Partes 2, 3 y 4): Se utilizó para incorporar sentencias \texttt{print()} en los scripts de Python correspondientes a los distintos incisos, con el objetivo de reportar en consola los resultados y métricas pertinentes de cada parte.
+\end{itemize}
+
+\clearpage
+\section*{Parte 1}
+
+El archivo que se encarga de simular todo el puerto es \texttt{puerto.py}. Para simular el funcionamiento del puerto se debe ejecutar el archivo \texttt{main.py}, el cual llamará al archivo \texttt{puerto.py} para generar un archivo de log por la réplica que se le solicite y también imprimir la simulación del puerto en la consola. Los parámetros que se utilizan en la simulación actualmente son los provistos en el enunciado de la tarea.
+
+Para ejecutar la simulación basta con correr el siguiente comando en la terminal:
+
+\begin{verbatim}
+python main.py
+\end{verbatim}
+
+Las condiciones iniciales de la simulación están fijadas según el enunciado: el puerto comienza con 18.000 contenedores almacenados, sin camiones ni buques presentes, en el instante 0:00 del día 1. La duración de la simulación está definida por el parámetro \texttt{DURACION = 5 * 24}, correspondiente a 5 días expresados en horas, que es la unidad de tiempo utilizada por SimPy.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Parámetros del terminal portuario.}
+    \label{tab:parametros_terminal}
+    % Se usan 4 columnas: centrada (c), centrada (c), alineada a la izquierda (l) y centrada (c)
+    \begin{tabular}{c c l c}
+        \toprule
+        \textbf{Símbolo} & \textbf{Código} & \textbf{Qué representa} & \textbf{Valor} \\
+        \midrule
+        $\sigma$ & \texttt{SIGMA} & Número de estaciones de descarga exclusivas para camiones & 10 \\
+        $\gamma$ & \texttt{GAMMA} & Número de grúas disponibles en el terminal & 12 \\
+        $\kappa$ & \texttt{KAPPA} & Capacidad máxima de camiones simultáneos en el terminal & 100 \\
+        $\Psi$ & \texttt{PSI} & Capacidad total de almacenamiento del puerto (contenedores) & 30.000 \\
+        $\rho$ & \texttt{RHO} & Probabilidad de que un contenedor sea refrigerado & 0,40 \\
+        $\eta$ & \texttt{ETA} & Período entre inspecciones de inventario (régimen normal) & 2 hrs. \\
+        $\tau_{\text{call}}$ & \texttt{TAU\_CAL} & Umbral de ocupación que gatilla la solicitud de un buque & $\lceil 0.7 \cdot \Psi \rceil$ \\
+        $\tau_{1}$ & \texttt{TAU\_1} & Primer umbral de ocupación para asignar grúas al buque & $\lceil 0.8 \cdot \Psi \rceil$ \\
+        $\tau_{2}$ & \texttt{TAU\_2} & Segundo umbral de ocupación para asignar grúas al buque & $\lceil 0.95 \cdot \Psi \rceil$ \\
+        $\delta_{1}$ & \texttt{DELTA\_1} & Cantidad de grúas asignadas al buque si ocupación $< \tau_1$ & $\lceil \gamma \cdot 0.8 \rceil$ \\
+        $\delta_{2}$ & \texttt{DELTA\_2} & Cantidad de grúas asignadas al buque si $\tau_1 \le \text{ocupación} < \tau_2$ & $\lceil \gamma \cdot 0.9 \rceil$ \\
+        $\delta_{3}$ & \texttt{DELTA\_3} & Cantidad de grúas asignadas al buque si ocupación $\ge \tau_2$ & $\gamma$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{xltabular}{\textwidth}{c l X c}
+    % --- Encabezado de la primera página ---
+    \caption{Parámetros de las distribuciones de probabilidad del puerto.} \label{tab:parametros_distribucion} \\
+    \toprule
+    \textbf{Símbolo} & \textbf{Código} & \textbf{Qué representa} & \textbf{Valor} \\
+    \midrule
+    \endfirsthead
+
+    % --- Encabezado de páginas siguientes ---
+    \multicolumn{4}{c}{Tabla \thetable\ (continuación)} \\
+    \toprule
+    \textbf{Símbolo} & \textbf{Código} & \textbf{Qué representa} & \textbf{Valor} \\
+    \midrule
+    \endhead
+
+    % --- Pie de páginas intermedias ---
+    \midrule
+    \multicolumn{4}{r}{Continúa en la siguiente página...} \\
+    \footnotemark
+    \endfoot
+
+    % --- Pie de la última página ---
+    \bottomrule
+    \endlastfoot
+
+    % --- Datos de la tabla ---
+    $\lambda$ & \texttt{LAMBDA} & Parámetro del tiempo entre llegadas de los camiones & 100 \\ \addlinespace
+    
+    $a$ & \texttt{MIN\_CONTENEDOR\_CAMION} & Parámetro de la mínima cantidad de contenedores por camión (Uniforme($a,b$) discreta) & 1 \\ \addlinespace
+    
+    $b$ & \texttt{MAX\_CONTENEDOR\_CAMION} & Parámetro de la máxima cantidad de contenedores por camión (Uniforme($a,b$) discreta) & 2 \\ \addlinespace
+    
+    $a$ & \texttt{TIEMPO\_MIN\_1ER\_TREN} & Parámetro del tiempo mínimo de llegada del tren de la mañana (Uniforme($a,b$) continua) & 8 \\ \addlinespace
+    
+    $b$ & \texttt{TIEMPO\_MAX\_1ER\_TREN} & Parámetro del tiempo máximo de llegada del tren de la mañana (Uniforme($a,b$) continua) & 10 \\ \addlinespace
+    
+    $a$ & \texttt{TIEMPO\_MIN\_2DO\_TREN} & Parámetro del tiempo mínimo de llegada del tren de la tarde (Uniforme($a,b$) continua) & 17 \\ \addlinespace
+    
+    $b$ & \texttt{TIEMPO\_MAX\_2DO\_TREN} & Parámetro del tiempo máximo de llegada del tren de la tarde (Uniforme($a,b$) continua) & 19 \\ \addlinespace
+    
+    $a$ & \texttt{MIN\_CONTENEDOR\_TREN} & Parámetro de la mínima cantidad de contenedores por tren (Uniforme($a,b$) discreta) & 30 \\ \addlinespace
+    
+    $b$ & \texttt{MAX\_CONTENEDOR\_TREN} & Parámetro de la máxima cantidad de contenedores por tren (Uniforme($a,b$) discreta) & 40 \\ \addlinespace
+    
+    $\alpha$ & \texttt{SHAPE\_DESCARGA} & Parámetro de forma del tiempo de descarga de contenedores por grúa (Gamma($\alpha$,$\beta$) continua) & 3.5 \\ \addlinespace
+    
+    $\beta$ & \texttt{SCALE\_DESCARGA} & Parámetro de escala del tiempo de descarga de contenedores por grúa (Gamma($\alpha$,$\beta$) continua) & 1 \\ \addlinespace
+    
+    $\alpha$ & \texttt{SHAPE\_CARGA} & Parámetro de forma del tiempo de carga de contenedores por grúa (Gamma($\alpha$,$\beta$) continua) & 0.5 \\ \addlinespace
+    
+    $\beta$ & \texttt{SCALE\_CARGA} & Parámetro de escala del tiempo de carga de contenedores por grúa (Gamma($\alpha$,$\beta$) continua) & 2 \\ \addlinespace
+    
+    $a$ & \texttt{SHAPE\_LLEGADA\_BUQUE} & Parámetro de forma del tiempo de llegada del buque al puerto desde que es llamado (Weibull($a,\lambda$) continua) & 8 \\ \addlinespace
+    
+    $\lambda$ & \texttt{SCALE\_LLEGADA\_BUQUE} & Parámetro de escala del tiempo de carga de llegada del buque al puerto desde que es llamado (Weibull($a,\lambda$) continua) & 2 \\ \addlinespace
+    
+    $a$ & \texttt{FACTOR\_CAPACIDAD\_MIN} & Parámetro mínimo del uniforme $U \sim \text{Uniforme}(a,b)$ 
+    utilizado para calcular la capacidad del buque como $C_b = \lfloor U \cdot \Psi / 100 \rfloor$ & 8 \\ \addlinespace
+    
+    $b$ & \texttt{FACTOR\_CAPACIDAD\_MAX} & Parámetro máximo del uniforme $U \sim \text{Uniforme}(a,b)$ 
+    utilizado para calcular la capacidad del buque como $C_b = \lfloor U \cdot \Psi / 100 \rfloor$ & 30 \\
+
+\end{xltabular}
+
+Además de los parámetros anteriormente descritos los cuales son completamente modificables en el archivo \texttt{main.py}, están presentes los parámetros de la simulación correspondientes al tiempo de duración de una simulación (\texttt{DURACION}), el número de replicas a simular (\texttt{REPLICAS}), la flag \texttt{DEBUG} para ver los eventos en consola (booleano) y la flag \texttt{ESCRIBIR\_LOG} para escribir el log por replica en un archivo (booleano). Estos parámetros son modificables al 100\%, sin embargo, cambiar alguno de los parámetros de distribución o de los parámetros del terminal portuario puede generar un cambio sustancial en los resultados de la simulación correspondiente.
+
+Las semillas a utilizar en cada replica son efectivamente el número de replica para cada replica de forma predeterminada. Si se quisiese utilizar otras semillas especificas, se debería colocar la cantidad de semillas correspondientes a la cantidad de REPLICAS seleccionadas dentro de la lista llamada \texttt{semillas}. Si no se quisiese hacer esto pero igual se quisiese poner semillas aleatorias y no las predeterminadas, se puede activar la flag \texttt{SEMILLAS\_ALEATORIAS} y se genera de forma automática la cantidad exacta de semillas aleatorias que corresponderían a cada replica.
+
+\subsection*{Archivo de log}
+
+El archivo de log se activa asignando \texttt{ESCRIBIR\_LOG = True} en \texttt{main.py}. Al estar activo, se genera un archivo \texttt{log\_replica\_N.txt} por cada réplica $N$ simulada. Para deshabilitarlo basta con asignar \texttt{ESCRIBIR\_LOG = False}, sin necesidad de modificar ninguna otra parte del código.
+
+Cada archivo de log registra cronológicamente los siguientes eventos clave de la simulación:
+
+\begin{itemize}
+    \item \textbf{Llegada de vehículos:} hora de llegada de cada camión (indicando tipo de contenedor y cantidad) y de cada tren (indicando cantidad de contenedores).
+    \item \textbf{Rechazos:} camiones o trenes que no pudieron ingresar al puerto por capacidad máxima alcanzada.
+    \item \textbf{Asignación de recursos:} momento en que cada vehículo obtiene su estación de descarga y su grúa, junto con el estado de ocupación de los recursos en ese instante.
+    \item \textbf{Descarga de contenedores:} inicio y término de la descarga de cada vehículo, con el nivel de inventario resultante.
+    \item \textbf{Inspecciones de inventario:} resultado de cada revisión periódica cada $\eta = 2$ horas, indicando si se gatilla o no la solicitud de un buque.
+    \item \textbf{Operación del buque:} llegada del buque al puerto, asignación de grúas según saturación, carga de contenedores y hora de salida con su tiempo total de estadía.
+    \item \textbf{Resumen de métricas:} al final del log se reportan las tres variables de output de la réplica: espera media de camiones atendidos (en minutos), tasa de rechazo de camiones y tiempos de estadía de cada buque.
+\end{itemize}
+
+La sección final del log reporta exactamente los mismos indicadores que el archivo de muestra proporcionado por la cátedra: espera media de camiones atendidos (en minutos), tasa de rechazo de camiones, y tiempo de estadía de los buques.
+
+\clearpage
+
+\section*{Parte 2}
+
+\begin{reflexion}
+    Para reproducir los resultados, ejecutar \texttt{python validacion.py}. El número de réplicas se controla con la constante \texttt{N\_REPLICAS = 200} al inicio del archivo, y la semilla maestra con \texttt{SEMILLA\_MAESTRA = 7}
+\end{reflexion}
+
+Tal como se solicita, se utiliza un Test de U-Mann-Whitney para validar si es que la simulación del puerto se condice con la realidad. Igualmente se escogió el test de Welch para comparar esta misma cuestión con un método de intervalos de confianza.
+
+Se usaron 200 réplicas del simulador para igualar el tamaño de la muestra real (200 períodos de 5 días), lo que maximiza la potencia estadística de ambos tests.Para la métrica de estadía de buques, dado que en cada réplica de 5 días pueden llegar cero o más buques, se utiliza la estadía total como valor representativo de ese período. Las réplicas se generan mediante la función \texttt{correr\_replicas}en \texttt{validacion.py}, que instancia un objeto \texttt{Puerto} por réplica, cada uno con su propia semilla aleatoria derivada de una semilla maestra:
+
+\begin{lstlisting}[language=Python]
+def correr_replica(replica_id: int, semilla: int):
+    env    = simpy.Environment()
+    puerto = Puerto(env, False, replica_id, None, ...)
+    puerto.setear_parametros_distribuciones(...)
+    espera, rechazo, estadias = puerto.iniciar_simulacion(
+        DURACION, replica_id, seed=semilla, nombre_log=None
+    )
+    est_total = np.sum(estadias) if len(estadias) > 0 else 0
+    return espera, rechazo, est_total
+\end{lstlisting}
+
+Para la métrica de estadía de buques, dado que en cada réplica de 5 días pueden llegar cero o más buques, se utiliza la \textbf{estadía total} (suma de las estadías individuales de todos los buques que llegaron en ese período) como valor representativo, lo cual es consistente con el formato del archivo \texttt{validar\_puerto.csv}, que registra igualmente la suma de estadías por período y no el promedio por buque. En los períodos donde no arriba ningún buque, la estadía total es cero, tanto en los datos reales como en la simulación.
+
+A continuación se presenta el procedimiento de cada método y los parámetros utilizados.
+
+\subsection*{Test de Mann-Whitney}
+
+Sea $F_X$ la distribución de los datos reales y $F_Y$ la distribución de los datos
+simulados. Las hipótesis del test son:
+
+\begin{align*}
+    H_0 &: F_X = F_Y \quad \text{(ambas muestras provienen de la misma distribución)}\\
+    H_1 &: F_X \neq F_Y
+\end{align*}
+
+\subsubsection*{Paso 1}
+
+El primer paso para aplicar el test de Mann-Whitney es ordenar y rankear de forma conjunta las dos muestras: los $n = 200$ datos reales del puerto($X_1, \ldots, X_n$) y los $m = 200$ datos provenientes del simulador($Y_1, \ldots, Y_m$), formando un conjunto unificado de $n + m$ observaciones.A cada observación $Z_i$ se le asigna un ranking $R_i$ según su posición al ordenar todos los datos de menor a mayor; en caso de empates, se utiliza el ranking promedio. Esto se implementa en \texttt{mann\_whitney\_utest.py} como:
+
+\begin{lstlisting}[language=Python]
+def calcular_R(x, y):
+    z    = np.concatenate((np.array(x), np.array(y)))
+    rank = z.argsort().argsort() + 1
+    R    = np.sum(rank[:len(x)])
+    return R
+\end{lstlisting}
+
+El segundo paso consiste en calcular la suma de rankings de la muestra real:
+\begin{equation}
+    R_X = \sum_{i=1}^{n} R_i
+\end{equation}
+
+donde la suma recorre únicamente los rankings asignados a las observaciones del sistema real. A partir de $R_X$ se obtiene el estadístico $U$:
+\begin{equation}
+    U_X = R_X - \frac{n(n+1)}{2}, \quad U_Y = nm - U_X, \quad U = \max\{U_X, U_Y\}
+\end{equation}
+
+\begin{lstlisting}[language=Python]
+def calcular_U(x, y):
+    Rx = calcular_R(x, y)
+    nx, ny = len(x), len(y)
+    Ux = Rx - nx * (nx + 1) / 2
+    Uy = nx * ny - Ux
+    return max(Ux, Uy)
+\end{lstlisting}
+
+La hipótesis nula del test es $H_0$: ambas muestras provienen de la misma distribución. Se rechaza $H_0$ cuando $U$ es inusualmente grande, lo cual se cuantifica mediante el p-value:
+\begin{equation}
+    \text{p-value} = 2 \cdot \mathbb{P}_{H_0}(U \geq u)
+\end{equation}
+
+Para muestras grandes ($n, m \geq 7$), $U$ sigue aproximadamente una distribución normal bajo $H_0$, con:
+\begin{equation}
+    \mu_U = \frac{nm}{2}, \qquad \sigma^2_U = \frac{nm(n + m + 1)}{12}
+\end{equation}
+
+Por lo tanto, el p-value se estima como:
+\begin{equation}
+    \text{p-value} = 2\left(1 - \Phi\!\left(\frac{u - \mu_U}{\sigma_U}\right)\right)
+\end{equation}
+
+donde $\Phi(\cdot)$ es la función de distribución acumulada de la Normal estándar:
+
+\begin{lstlisting}[language=Python]
+def calcular_valor_p_U(U, nx, ny):
+    mu    = nx * ny / 2
+    sigma = np.sqrt(nx * ny * (nx + ny + 1) / 12)
+    return 2 * (1 - norm.cdf((U - mu) / sigma))
+\end{lstlisting}
+
+Si el p-value resultante es mayor que $\alpha = 0{,}05$, no se rechaza $H_0$ y se concluye que el simulador produce distribuciones estadísticamente similares a las del sistema real para esa métrica. Este procedimiento se aplica de forma independiente a cada una de las tres métricas de interés, mediante la función \texttt{mann\_whitney} en \texttt{validacion.py}.
+
+\subsection*{Test de Welch}
+
+Sea $\mu_X$ la media del sistema real y $\mu_Y$ la media del simulador. Las hipótesis son:
+\begin{align*}
+    H_0 &: \mu_X - \mu_Y = 0\\
+    H_1 &: \mu_X - \mu_Y \neq 0
+\end{align*}
+
+El método de Welch construye un intervalo de confianza (IC) para la diferencia de medias $\zeta = \mu_X - \mu_Y$, donde $\mu_X$ es la media del sistema real y$\mu_Y$ es la media del simulador. La lógica de validación es la siguiente: si$0 \in [\ell(\alpha),\, r(\alpha)]$, no se observa diferencia estadísticamente significativa entre ambas medias y el modelo se considera válido para esa métrica;si $0 \notin [\ell(\alpha),\, r(\alpha)]$, existe evidencia de una diferencia significativa. A diferencia del método t-pareado, el método de Welch no asume igualdad de varianzas entre las dos muestras, lo que lo hace más apropiado en este contexto dado que los datos reales y los simulados pueden presentar variabilidades distintas.
+
+El procedimiento consta de tres pasos. Primero, se estiman las medias muestrales $\overline{X}(n)$, $\overline{Y}(m)$ y las varianzas muestrales $S^2_X(n)$, $S^2_Y(m)$ de cada muestra por separado:
+
+\begin{lstlisting}[language=Python]
+x_bar, y_bar = np.mean(x), np.mean(y)
+s2x,   s2y   = np.var(x, ddof=1), np.var(y, ddof=1)
+zeta_hat     = x_bar - y_bar
+var_zeta     = s2x / nx + s2y / ny
+\end{lstlisting}
+
+Segundo, se estiman los grados de libertad mediante la fórmula de Welch-Satterthwaite:
+\begin{equation}
+    \hat{f} = \frac{\left(\dfrac{S^2_X(n)}{n} +
+    \dfrac{S^2_Y(m)}{m}\right)^2}{\dfrac{\left(S^2_X(n)/n\right)^2}{n-1} +
+    \dfrac{\left(S^2_Y(m)/m\right)^2}{m-1}}
+\end{equation}
+
+\begin{lstlisting}[language=Python]
+df = (var_zeta)**2 / (
+    (s2x / nx)**2 / (nx - 1) + (s2y / ny)**2 / (ny - 1)
+)
+\end{lstlisting}
+
+Finalmente, se construye el intervalo de confianza al $(1-\alpha)\%$ como:
+\begin{equation}
+    \overline{X}(n) - \overline{Y}(m) \;\pm\; t_{\hat{f},\,1-\alpha/2}
+    \sqrt{\frac{S^2_X(n)}{n} + \frac{S^2_Y(m)}{m}}
+\end{equation}
+
+
+\begin{lstlisting}[language=Python]
+t_crit = st.t.ppf(1 - alpha / 2, df=df)
+margen = t_crit * np.sqrt(var_zeta)
+ic_inf = zeta_hat - margen
+ic_sup = zeta_hat + margen
+\end{lstlisting}
+
+donde $t_{\hat{f},\,1-\alpha/2}$ es el cuantil $(1-\alpha/2)$ de la distribución t-Student con $\hat{f}$ grados de libertad. Al igual que en el caso anterior, este procedimiento se aplica de forma independiente a cada una de las tres métricas, utilizando $n = m = 200$ réplicas y $\alpha = 0{,}05$, mediante la función \texttt{ic\_welch} en \texttt{validacion.py}.
+\subsection*{Resultados}
+
+A continuación se resumen tanto los resultados estadísticos de la validación \ref{tab:validacion_estadistica} como un pequeño resumen estadístico de las métricas que se evalúan \ref{tab:resumen_estadistico}.
+
+% ==========================================
+% TABLA 1: RESUMEN ESTADÍSTICO
+% ==========================================
+\begin{table}[htbp]
+    \centering
+    \caption{Resumen estadístico de las métricas evaluadas ($\texttt{REPLICAS}=200$).}
+    \label{tab:resumen_estadistico}
+    % S[table-format=X.Y] reserva espacio para X enteros e Y decimales
+    \begin{tabular}{l S[table-format=2.4] S[table-format=1.4] S[table-format=2.4] S[table-format=1.4]}
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Sistema Real}} & \multicolumn{2}{c}{\textbf{Simulación}} \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5} % Líneas parciales con recorte (lr)
+        \textbf{Métrica} & {Media ($\mu$)} & {Desv. Est. ($\sigma$)} & {Media ($\mu$)} & {Desv. Est. ($\sigma$)} \\
+        \midrule
+        Espera media camiones (\unit{\minute}) & 19.0001 & 2.3709 & 18.9778 & 2.3583 \\
+        Tasa de rechazo                        & 0.1414  & 0.0173 & 0.1418  & 0.0180 \\
+        Estadía total buques (\unit{\hour})    & 27.5072 & 2.9188 & 27.4357 & 2.9845 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\vspace{1cm}
+
+% ==========================================
+% TABLA 2: VALIDACIÓN ESTADÍSTICA
+% ==========================================
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados de la validación estadística mediante Test de Mann-Whitney y Welch ($\alpha = 0.05$).}
+    \label{tab:validacion_estadistica}
+    \begin{tabular}{
+        l 
+        S[table-format=5.0] 
+        S[table-format=<1.4] 
+        S[table-format=-1.4] 
+        c 
+        c
+    }
+        \toprule
+        & \multicolumn{2}{c}{\textbf{Mann-Whitney}} & \multicolumn{2}{c}{\textbf{IC Welch (95\%)}} & \\
+        \cmidrule(lr){2-3} \cmidrule(lr){4-5}
+        \textbf{Métrica} & {$U$} & {$p$-valor} & {Dif. ($\hat{\zeta}$)} & {Intervalo de Confianza} & \textbf{Validado} \\
+        \midrule
+        Espera camiones & 19986 & 0.9907  & 0.0223  & $[-0.4426, \; 0.4872]$ & \checkmark \\
+        Tasa de rechazo & 19811 & 0.8705  & -0.0004 & $[-0.0039, \; 0.0030]$ & \checkmark \\
+        Estadía buques  & 20474 & 0.6818  & 0.0715  & $[-0.5088, \; 0.6518]$ & \checkmark \\
+        \bottomrule
+        \multicolumn{6}{l}{\footnotesize \textit{Nota:} $\hat{\zeta} = \mu_{\text{real}} - \mu_{\text{sim}}$. Un modelo se considera validado si $p > 0.05$ y $0 \in \text{IC}$.}
+    \end{tabular}
+\end{table}
+
+Según lo que se puede observar de los resultados obtenidos, tanto para el tiempo de espera de los camiones, la tasa de rechazo de camiones y para el tiempo total de estadía de los buques en el puerto no hay evidencia suficiente como para rechazar la idea de que las métricas simuladas provengan de una simulación diferente de las métricas reales provistas por el archivo \texttt{validar\_puerto.csv}. En palabras más ingenieriles pero menos estadísticas, las simulaciones de tiempo de espera de los camiones, la tasa de rechazo de camiones y el tiempo total de estadía de los buques en el puerto vienen de la misma distribución que las métricas reales (de validación).
+
+En primera instancia, al código \texttt{puerto.py} le faltaba considerar el hecho de que el tiempo del buque que aún estaba siendo cargado en el puerto pero que todavía no había partido también se consideraba en la métrica del tiempo total de buques en el puerto. Como no existe ninguna aclaración sobre esto en el enunciado de la tarea, solo queda por intuir esto al obtener el rechazo en la validación. A continuación se presenta la reflexión que había hecho antes de percatarme de la probable solución a la confusión que puede dejar el enunciado.
+
+% Bloque de reflexión antigua
+\begin{reflexion}
+    \textbf{Nota:} Lo que sigue es un análisis correspondiente a una versión anterior 
+    del modelo (\texttt{puerto.py}), conservado para ilustrar el proceso de depuración 
+    y corrección. En esa versión, la métrica de estadía de buques no consideraba el 
+    tiempo del buque que aún se encontraba siendo cargado al término de la simulación, 
+    lo que producía una subestimación sistemática. Este error fue corregido en la 
+    versión final.\medskip
+
+\textit{Reflexión original:}\\
+    La métrica simulada del tiempo total de estadía de los buques en el puerto es estadísticamente diferente a la métrica real provista por el enunciado. Esto se puede ver en que la simulación subestima consistentemente la estadía total en $\sim 1,3$ horas (27,5 real vs 26,2 simulado). El IC queda completamente por encima de cero ($[0.6568, \; 1.9412]$), lo que significa que no es ruido y podría ser un pequeño error sistemático: el modelo siempre produce buques que se van más rápido de lo que ocurre en la realidad (validación).
+
+    Una diferencia de 1,3 horas sobre una media de $\sim 27$ horas es solo un 4,7\% de error relativo, algo que en la práctica podría considerarse aceptable. Sin embargo, con 200 observaciones los tests tienen suficiente potencia estadística como para detectar esas pequeñas diferencias sistemáticas. Las otras dos métricas pasan precisamente porque sus diferencias (0,02 minutos en espera, 0,0004 en rechazo) son despreciables incluso con ese número de replicas ($200$).
+
+    Estas diferencias pueden deberse a diferentes razones tanto en el modelo propuesto como en los datos provistos (\texttt{validación\_puerto.csv}). Por un lado, el tiempo de carga por contenedor ($\Gamma(0.5, 2)$) tiene media de 1 minuto con una alta variabilidad (varianza = 2 min$^2$). Si en la realidad el proceso de carga tiene alguna situación no modelada (por ejemplo, el reposicionamiento de grúas entre contenedores), el simulador cargaría sistemáticamente más rápido. 
+\end{reflexion}
+% Término de bloque de reflexión antigua
+
+\section*{Parte 3}
+
+Los resultados de esta parte se obtienen ejecutando el archivo \texttt{corto\_plazo.py}. Para reproducirlos, basta con correr el script directamente; el número de réplicas se controla con el parámetro \texttt{REPLICAS} = 100 en la línea 176, y la semilla base con \texttt{SEMILLA\_MAESTRA} = 42. El script imprime por consola los estimadores e intervalos de confianza reportados.
+
+\subsection*{Inciso a}
+
+Ya que se tiene $n=100$ réplicas, lo que se tiene es $100$ observaciones de cada output (métrica). Como estás son réplicas independientes (dada la aleatoriedad que introducen las semillas), se puede utilizar la distribución t-Student para construir los intervalos de confianza.
+
+\subsubsection*{Parte 1: Proporción media de camiones rechazados}
+ 
+Sea $\hat{p}_i$ la proporción de camiones rechazados en la réplica $i$. El estimador puntual de la proporción media es la media muestral $\overline{X} = \frac{1}{n}\sum_{i=1}^{n}\hat{p}_i$, y el intervalo de confianza bilateral al $95\%$ se construye con la distribución $t$-Student de $n-1 = 99$ grados de libertad:
+ 
+\begin{equation}
+    \overline{X} \;\pm\; t_{n-1,\,1-\alpha/2}\,\frac{S}{\sqrt{n}},
+    \qquad
+    t_{99,\,0.975} \approx 1.984.
+\end{equation}
+ 
+Los resultados obtenidos son:
+ 
+\begin{center}
+    \begin{tabular}{lr}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        Estimador $\overline{X}$ & $0.1452\;(14.52\,\%)$ \\
+        Límite inferior IC $95\,\%$ & $0.1414$ \\
+        Límite superior IC $95\,\%$ & $0.1489$ \\
+        Semiancho & $0.0038$ \\
+        \hline
+    \end{tabular}
+\end{center}
+ 
+El intervalo es relativamente estrecho, lo que sugiere que 100 réplicas
+proporcionan una estimación bastante precisa de la tasa de rechazo.
+
+\subsubsection*{Parte 2: Probabilidad de que la estadía de un buque sea $\leq 25$ horas}
+
+Sea $q_i$ la proporción de buques (en la réplica $i$) cuya estadía en el puerto fue $\leq 25$ horas. Esta proporción es el estimador de réplica de $p = \mathbb{P}(\text{estadía} \leq 25\,\text{h})$. Con los $q_i$ así definidos, se construye un IC $t$-Student análogo al de la parte anterior:
+ 
+\begin{equation}
+    \hat{p} \;\pm\; t_{n-1,\,1-\alpha/2}\,\frac{S_q}{\sqrt{n}}.
+\end{equation}
+
+Los resultados son:
+ 
+\begin{center}
+    \begin{tabular}{lr}
+        \hline
+        \textbf{Métrica} & \textbf{Valor} \\
+        \hline
+        Estimador $\hat{p}$ & $0.1800$ \\
+        Límite inferior IC $95\,\%$ & $0.1047$ \\
+        Límite superior IC $95\,\%$ & $0.2553$ \\
+        Semiancho & $0.0753$ \\
+        \hline
+    \end{tabular}
+\end{center}
+ 
+El semiancho es notablemente mayor que en el inciso anterior. Esto se debe a que la ocurrencia de buques, es decir, la llegada y estadía de buques en el puerto es relativamente rara en un período de 5 días, lo que genera una alta variabilidad entre réplicas en $q_i$ y, por tanto, un intervalo más amplio.
+
+\subsubsection*{Parte 3: Percentiles 25, 50 y 75 de la espera media de camiones}
+ 
+Para los percentiles no se utiliza el IC $t$-Student, dado que no se puede garantizar que la distribución muestral del percentil sea normal. En su lugar se aplica el \textbf{método bootstrap} con $B = 10\,000$ remuestras con reemplazo sobre los 100 valores de espera media (una por réplica). El estimador puntual de cada percentil es el cuantil empírico correspondiente sobre las 100 observaciones, y los límites del IC se obtienen como los cuantiles $\alpha/2$ y $1-\alpha/2$ de la distribución bootstrap:
+ 
+\begin{equation}
+    \left[\,Q_{\alpha/2}^{*},\;Q_{1-\alpha/2}^{*}\,\right],
+    \quad
+    \text{donde } Q_{\beta}^{*} = \text{percentil }\beta\cdot100
+    \text{ de } \{\hat{\theta}^{*(b)}\}_{b=1}^{B}.
+\end{equation}
+
+Los resultados son:
+ 
+\begin{center}
+    \begin{tabular}{lccc}
+        \hline
+        \textbf{Percentil} & \textbf{Estimador [min]} &
+        \textbf{LI IC $95\,\%$} & \textbf{LS IC $95\,\%$} \\
+        \hline
+        $P_{25}$ & $17.6384$ & $16.9717$ & $18.2171$ \\
+        $P_{50}$ & $19.4324$ & $18.3892$ & $20.0208$ \\
+        $P_{75}$ & $21.1752$ & $20.4936$ & $22.1475$ \\
+        \hline
+    \end{tabular}
+\end{center}
+ 
+Los intervalos son razonablemente estrechos, mostrando que 100 réplicas permiten estimar con precisión aceptable los cuartiles de la espera media.
+
+\subsection*{Inciso b}
+
+\subsubsection*{Parte 1: Identificación de la variable de mayor variabilidad}
+ 
+Para decidir qué variable de \textit{output} requiere más réplicas se calcula la variabilidad relativa de cada una, medida como $S^2/\overline{X}$, donde $S^2$ es la varianza muestral y $\overline{X}$ es la media:
+ 
+\begin{center}
+\begin{tabular}{lccc}
+    \hline
+    \textbf{Variable} & $S^2$ & $\overline{X}$ & $S^2/\overline{X}$ \\
+    \hline
+    Espera media camiones [min] & $6.5487$ & $19.5957$ & $0.3342$ \\
+    Proporción rechazados       & $0.0004$ & $0.1452$  & $0.0025$ \\
+    Total estadías buques [hrs] & $10.3828$ & $28.1802$ & $0.3684$ \\
+    \hline
+\end{tabular}
+\end{center}
+ 
+La variable con mayor variabilidad relativa es el \textbf{total de estadías de buques} ($S^2/\overline{X} = 0.3684$), por lo que esta se utiliza para los análisis de los incisos posteriores. Es necesario considerar que la variable \textbf{Total estadías de buques} es la suma de los tiempos de estadía de cada buque que visita el puerto en la simulación de cada réplica.
+
+\subsubsection*{Parte 2: Método analítico}
+ 
+El número mínimo de réplicas para lograr un error relativo $\gamma = 2\,\%$ se estima mediante la fórmula:
+ 
+\begin{equation}
+    n^* = \left\lceil
+    \left(\frac{t_{n_0-1,\,1-\alpha/2}\cdot S_0}{\gamma\,\overline{X}_0}\right)^2
+    \right\rceil
+\end{equation}
+
+donde $n_0 = 10$ réplicas piloto, $\overline{X}_0$ y $S_0$ son la media y desviación estándar del piloto, y $t_{9,\,0.975} = 2.2622$.
+
+Si se reemplaza:
+ 
+\begin{equation}
+    n^* = \left\lceil
+    \left(\frac{2.2622 \times 3.2519}{0.02 \times 27.5046}\right)^2
+    \right\rceil
+    = \lceil 178.03 \rceil = 179.
+\end{equation}
+
+Lo que lleva a concluir que con el método analítico se estima que se necesitan $179$ réplicas para garantizar un error relativo $\leq 2\,\%$. Por lo tanto, \textbf{100 réplicas no son suficientes}.
+
+\subsubsection*{Parte 3: Método secuencial}
+ 
+El método secuencial parte en $n_0 = 10$ y agrega una réplica por paso, recalculando en cada iteración el semiancho del IC $t$-Student. La condición de parada es:
+ 
+\begin{equation}
+    h_n = t_{n-1,\,1-\alpha/2}\,\frac{S_n}{\sqrt{n}} \;\leq\; \gamma\,\overline{X}_n   
+\end{equation}
+ 
+Al agotarse las 100 réplicas disponibles, la condición aún no se cumplía:
+ 
+\begin{center}
+    \begin{tabular}{lr}
+        \hline
+        \textbf{Parámetro (última iteración, $n=100$)} & \textbf{Valor} \\
+        \hline
+        $\overline{X}_{100}$ & $28.1802$ \\
+        $S_{100}$            & $3.2222$ \\
+        $h_{100}$            & $0.6362$ \\
+        $\gamma\,\overline{X}_{100}$ & $0.5636$ \\
+        \hline
+    \end{tabular}
+\end{center}
+ 
+Como $h_{100} = 0.6362 > 0.5636 = \gamma\,\overline{X}_{100}$, el método secuencial indica que se necesitan \textbf{más de 100 réplicas} (se estima $n^* > 100$). Esto dado que solo se dispone de 100 réplicas, el método secuencial no alcanza la condición de parada y únicamente permite concluir que $n^*>100$
+ 
+\paragraph{Comparación entre métodos.}
+
+El método analítico entrega $n^* = 179$ y el secuencial indica $n^* > 100$. La diferencia surge porque el analítico fija la estimación de $S^2$ en las $n_0 = 10$ réplicas piloto (que por azar pueden sobreestimar la varianza real), mientras que el método secuencial actualiza $S^2$ con cada nueva réplica y puede converger antes si la varianza disminuye. En cualquier caso, ambos coinciden en que 100 réplicas son insuficientes para esta variable de \textit{output} con error relativo del $2\,\%$.
+
+\subsection*{Inciso c}
+
+\subsubsection*{Modelo de optimización}
+ 
+Se desea estimar $p = \mathbb{P}(\text{estadía buque} \leq 25\,\text{h})$ con error relativo $\gamma = 10\,\%$ y nivel de confianza $1-\alpha = 95\,\%$. El estimador es la proporción muestral $\hat{p}$, cuya varianza es $\mathrm{Var}(\hat{p}) = p(1-p)/n$. El problema de optimización que minimiza el número de réplicas sujeto a la restricción de error relativo es:
+ 
+\begin{equation}
+    \begin{aligned}
+        &\min_{n} \quad n \\
+        &\text{s.a.} \quad \mathbb{P}\!\left(|\hat{p} - p| \leq \gamma p\right) \geq 1-\alpha
+    \end{aligned}
+\end{equation}
+
+Si se usa la aproximación Normal$(0,1)$ válida para $n > 40$, la restricción se reescribe como:
+ 
+\begin{equation}
+    z_{\alpha/2}\,\sqrt{\frac{\hat{p}(1-\hat{p})}{n}} \;\leq\; \gamma\,\hat{p}
+\end{equation}
+
+Si se despeja $n$ se obtiene la \textbf{solución analítica óptima}:
+ 
+\begin{equation}
+    \boxed{n^* = \left\lceil \frac{z_{\alpha/2}^2\,(1-\hat{p})}{\gamma^2\,\hat{p}} \right\rceil}
+\end{equation}
+
+ 
+\subsubsection*{Resultados para distintos tamaños piloto $n_0$}
+ 
+Se aplica la fórmula anterior usando $z_{0.025} = 1.96$, $\gamma = 0.10$, y estimando $\hat{p}$ con las primeras $n_0$ réplicas:
+ 
+\begin{center}
+    \begin{tabular}{cccc}
+        \hline
+        $n_0$ & $\hat{p}$ & $n^*$ & ¿100 réplicas bastan? \\
+        \hline
+        $10$  & $0.3000$ & $897$  & No ($-797$) \\
+        $50$  & $0.2200$ & $1362$ & No ($-1262$) \\
+        $100$ & $0.1800$ & $1750$ & No ($-1650$) \\
+        \hline
+    \end{tabular}
+\end{center}
+
+\subsubsection*{Interpretación}
+ 
+Los resultados muestran que se requieren aproximadamente entre 900 y 1750 réplicas, muy por encima de las 100 utilizadas. La razón es que $\hat{p}$ es pequeño ($\approx 0.18$), lo que implica alta varianza relativa del estimador: cuando $p$ es cercano a cero, se necesitan muchas más observaciones para acotar el error relativo al $10\,\%$.
+ 
+Además, se observa que $n^*$ \textit{aumenta} al crecer $n_0$.Esto ocurre porque con $n_0 = 10$ hay pocas réplicas con buques, lo que infla $\hat{p}$ (sesgo al alza); a medida que $n_0$ crece, $\hat{p}$ converge a su valor real ($\approx 0.18$) y, como la fórmula es decreciente en $\hat{p}$ cuando $\hat{p} < 0.5$, un $\hat{p}$ más pequeño produce un $n^*$ mayor. Por lo anterior, la estimación con $n_0 = 100$ es la más confiable de las tres, pues aprovecha toda la información disponible.
+ 
+Finalmente, cabe notar que la fórmula supone $n > 40$ para que la aproximación normal sea válida; dado que todos los $n^*$ obtenidos superan ampliamente ese umbral, la hipótesis es consistente.
+
+\section*{Parte 4: Análisis en estado estacionario}
+
+Para replicar los resultados obtenidos de los resultados se ejecuta el archivo \texttt{estado\_estacionario.py}. Dependiendo que inciso se quiera ejecutar, se utilizan las flags \texttt{inciso_a} e \texttt{inciso_b}, para ejecutar o no, se deberían setear en \texttt{True} o \texttt{False}. Los parámetros a utilizar se detallan en cada inciso.
+
+\subsection*{Inciso a: Método de Welch}
+
+Ya que la simulación parte con 18.000 contenedores en el puerto, existe el problema del transiente. Esto pues es una condición inicial artificial, dado que en la realidad el puerto ya llevaría un tiempo operando. Lo que provoca es que los primeros camiones que llegan "ven" un puerto con 18.000 contenedores, lo que distorsiona sus tiempos de espera. Esos datos del arranque no representan el estado estacionario y hay que eliminarlos. Eso se logra por medio del método de Welch. 
+
+El archivo a ejecutar en esta parte es: \texttt{estado\_estacionario.py}.
+
+Primeramente, el gerente ha pedido que se estime la probabilidad de que un camión haya esperado más de 20 minutos cuando el puerto está en estado estacionario. Normalmente el método de Welch se trabaja con una media, sin embargo dado el requisito del gerente, se utilizará el método con la probabilidad ($P(\text{espera}>20 \text{ min})$). 
+
+\subsubsection*{Paso 1}
+
+Para eso se define la siguiente variable binaria (\ref{eq:variable_binaria}) que permitirá obtener las proporciones necesarias para utilizar el método. Luego, tendremos que el promedio de muchos $Y_{ij}$ convergen a la probabilidad real. 
+
+\begin{equation}
+    Y_{ij} = 
+    \begin{cases}
+        1& \quad \text{si el camión $i$ de la réplica $j$ esperó más de 20 minutos}\\
+        0&\quad \text{si no}
+    \end{cases}
+    \label{eq:variable_binaria}
+\end{equation}
+
+\subsubsection*{Paso 2}
+
+Se simula una cantidad fija $n$ de réplicas con una duración $X$ de días. Las réplicas obviamente tendrán una distinta cantidad de camiones atendidos (pues es variable aleatoria), por lo que se le aplica un corte que depende de la réplica con menor cantidad de camiones atendidos. Las réplicas se generan mediante la función \texttt{correr\_replicas\_estacionario()} en \texttt{estado\_estacionario.py}, que instancia un objeto \texttt{Puerto} por réplica, cada uno con su propia semilla aleatoria derivada de una semilla maestra. El código que realiza el \textit{slicing} es el siguiente:
+
+\begin{lstlisting}[language=Python]
+# cantidad mínima de camiones por réplica para aplicar 
+# el método (entero para slicing)
+m = int(np.min(camiones_atendidos))
+
+# actualizamos los tiempos de espera de cada réplica para que sean
+# iguales en cantidad de camiones atendidos
+print(f"\nAjustando {n} replicas de simulación a {m} camiones por replica...")
+for i, lista_interna in enumerate(tiempos_espera):
+    tiempos_espera[i] = lista_interna[:m]
+\end{lstlisting}
+
+Una vez ejecutada la función, se obtiene la siguiente matriz de tamaño $n\times m$, donde cada $t_{ij}$ corresponde al tiempo de espera del camión $i$ en la réplica $j$:
+
+\begin{align*}
+    \texttt{réplica 1:} & \quad \texttt{[$t_{11}$, $t_{21}$, $t_{31}$, $t_{41}$, $t_{51}$, $\dots$]} \\
+    \texttt{réplica 2:} & \quad \texttt{[$t_{12}$, $t_{22}$, $t_{32}$, $t_{42}$, $t_{52}$, $\dots$]} \\
+    \dots & \\
+    \texttt{réplica n:} &\quad \texttt{[$t_{1n}$, $t_{2n}$, $t_{3n}$, $t_{4n}$, $t_{5n}$, $\dots$]}
+    \label{eq:matriz_tiempos}
+\end{align*}
+
+Luego, se le aplica la transformación a binario \ref{eq:variable_binaria} según el tiempo límite de espera definido por el gerente $M = 20\text{ minutos}$. Se aplicó la siguiente transformación.
+
+\begin{lstlisting}[language=Python]
+    def transformar_matriz_binaria(tiempos_espera: np.array, M: float):
+        matriz_actualizada = (tiempos_espera > M).astype(int)
+        return matriz_actualizada
+\end{lstlisting}
+
+Con eso se obtendría una matriz binaria de $n\times m$ como la siguiente, con $n$ réplicas y $m$ camiones atendidos en cada réplica. 
+
+\begin{align*}
+    \texttt{réplica 1:} & \quad \texttt{[0, 1, 0, 0, 1, $\dots$]} \\
+    \texttt{réplica 2:} & \quad \texttt{[1, 1, 0, 0, 1, $\dots$]} \\
+    \dots & \\
+    \texttt{réplica n:} &\quad \texttt{[1, 1, 0, 1, 1, $\dots$]}
+    \label{eq:matriz_binaria}
+\end{align*}
+
+\subsubsection*{Paso 3}
+
+Se promedia para cada posición $i$, es decir, para cada camión $i$ se toma el promedio entre todas sus réplicas. 
+
+\begin{equation}
+    \overline{Y}_i = \frac{1}{n}\sum_{j=1}^{n}{Y_{ij}}
+    \label{eq:media_camion}
+\end{equation}
+
+Posteriormente a esto, se obtiene un vector de largo $m$. Por ejemplo, sería algo como esto:
+
+\begin{align*}
+    &i=1:  & \overline{Y}_1=0.60        & \leftarrow \text{aún afectado por la condición inicial}\\
+    &i=2:  & \overline{Y}_1=0.55        & \\
+    &\dots & \\
+    &i=m-1:& \overline{Y}_{m-1}=0.41    & \leftarrow \text{ya se estabilizó $\approx$ valor real}\\
+    &i=m:  & \overline{Y}_m=0.40        & \\
+\end{align*}
+
+Si se hubiese graficado, nos daríamos cuenta que las medias aún tienen mucho ruido, con lo cual se hace muy difícil saber donde se estabiliza, es decir, donde sale del estado transiente y entra al estado estacionario. Esto se hace para saber cuantas observaciones eliminar. Es por esto que es indispensable realizar el paso 4.
+
+\subsubsection*{Paso 4}
+
+La media rodante se utiliza para suavizar a curva y así poder determinar cuando se estabiliza la simulación (llega a estado estacionario). La media rodante, digamos $\overline{Y}_i(w)$ toma el promedio de los vecinos de $i$ en una ventana de tamaño $w$. Para aplicar esto debemos tener en consideración los siguientes casos.
+
+Para los primeros $i\leq w$ no existen suficientes vecinos hacia atrás, por lo cual solo se pueden tomar los $2i-1$ datos disponibles con lo cual la media rodante esta dada por la siguiente ecuación \ref{eq:media_rodante_camion}:
+
+\begin{equation}
+    \overline{Y}_i(w) = \frac{1}{2i-1}\sum_{s=1}^{2i-1}{\overline{Y}_{s}}
+    \label{eq:media_rodante_camion}
+\end{equation}
+
+En el caso de que $i\in [w+1,m-w]$, es decir, cuando existan tanto $w$ vecinos adelante como atrás se promedia los $w$ vecinos de cada lado más el dato central. Para posteriormente aplicar la siguiente media rodante \ref{eq:media_rodante_camion_2}. 
+
+\begin{equation}
+    \overline{Y}_i(w) = \frac{1}{2w+1}\sum_{s=i-w}^{i+w}{\overline{Y}_{s}}
+    \label{eq:media_rodante_camion_2}
+\end{equation}
+
+El efecto, según \textcite{law2015simulation}, es que a mayor $w$, la curva queda más suave pero pierde resolución. Un $w$ pequeño deja ruido; un $w$ grande puede esconder dónde ocurre la convergencia.
+
+\subsubsection*{Análisis de tiempo hasta llegar al estado estacionario}
+
+Con el objetivo de determinar el largo $l$ del transiente, se generaron múltiples gráficos en los que se varió tanto el largo de la simulación, es decir, la cantidad de días de simulación del puerto, el número de réplicas y el ancho de la ventana $w$ de la media rodante. A continuación se muestra una tabla \ref{tab:parametros_simulacion} con los parámetros de 4 de los gráficos más significativos que se generaron para analizar está cuestión. 
+
+\begin{table}[htbp]
+    \centering
+    \caption{Parámetros de configuración para las simulaciones analizadas.}
+    \label{tab:parametros_simulacion}
+    \begin{tabular}{cccc} % Cuatro columnas centradas
+        \toprule
+        \textbf{Días} & \textbf{Horas (\texttt{DURACION})} & \textbf{Réplicas (\texttt{REPLICAS})} & \textbf{Ventana ($w$)} \\
+        \midrule
+        20 & 480 & 50  & 100   \\
+        20 & 480 & 100 & 1000  \\
+        20 & 480 & 300 & 5000  \\
+        30 & 720 & 250 & 10000 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Al simular y graficar esta cuestión, se obtuvieron los siguientes 4 gráficos (\ref{fig:comparacion_medias}) los cuales se analizarán.
+
+\begin{figure}[htbp]
+    \centering
+    
+    % --- Primera fila ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        % \textwidth aquí se refiere al ancho de la subfigura (0.48 del total)
+        \includegraphics[width=\textwidth]{figuras/HRS480_w100_replicas50.png}
+        \caption{Medias Rodantes ($w=100$, réplicas=50, horas=480)}
+        \label{fig:w100}
+    \end{subfigure}
+    \hfill % Empuja las subfiguras hacia los márgenes, creando espacio en el centro
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/HRS480_w1000_replicas100.png}
+        \caption{Medias Rodantes ($w=1000$, réplicas=100, horas=480)}
+        \label{fig:w1000}
+    \end{subfigure}
+    
+    \vspace{0.5cm} % Espacio vertical entre la primera y segunda fila
+    
+    % --- Segunda fila ---
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/HRS480_w5000_replicas300.png}
+        \caption{Medias Rodantes ($w=5000$, réplicas=300, horas=480)}
+        \label{fig:w5000}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{figuras/HRS720_w10000_replicas250.png}
+        \caption{Medias Rodantes ($w=10000$, réplicas=250, horas=720)}
+        \label{fig:w10000}
+    \end{subfigure}
+    
+    % Leyenda general y etiqueta para referenciar la figura completa
+    \caption{Comparación de la estabilización de la probabilidad de espera ($> 20$ min) para distintos tamaños de ventana ($w$).}
+    \label{fig:comparacion_medias}
+\end{figure}
+
+Para cada simulación se verificó que $w\leq \lfloor m/4 \rfloor$. Los valores obtenidos fueron \ref{tab:verificacion_w}, lo que confirma que la restricción se cumple en todos los casos.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Verificación de la restricción $w \leq \lfloor m/4 \rfloor$ para cada simulación.}
+    \label{tab:verificacion_w}
+    \begin{tabular}{ccccc}
+        \toprule
+        \textbf{Horas} & \textbf{Ventana ($w$)} & \textbf{$m$ real} & \textbf{$\lfloor m/4 \rfloor$} & \textbf{¿Se cumple?} \\
+        \midrule
+        480 & 100    & 40273 & 10268 & Sí \\
+        480 & 1.000  & 40273 & 10268 & Sí \\
+        480 & 5.000  & 40273 & 10268 & Sí \\
+        720 & 10.000 & 60605 & 15151 & Sí \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Como se logra ver en los gráficos, ventanas $w$ pequeñas muestran más oscilaciones (ruido) por lo que se hace más difícil ver donde se entra al estado transiente (ver gráfico \ref{fig:w100}). Al usar ventanas más grandes pero menores a un cuarto del total de camiones $w\leq\lfloor \frac{m}{4}\rfloor$, se ve que las curvas son más suaves. Lo mismo sucede cuando se aumentan las réplicas. Del gráfico \ref{fig:w1000} ya podemos observar que después de los $15000$ camiones atendidos se observa el mismo patrón constante a medida que llegan más camiones. 
+
+Luego tanto para el gráfico \ref{fig:w5000} y el gráfico \ref{fig:w10000}, se observa la misma cuestión, entre los $10000$ y los $15000$ camiones atendidos ya se empieza a ver una estabilidad clara. Lo que lleva a concluir que el $l$ largo del transiente es hasta los $15000$ camiones atendidos, ya que es mejor ser conservador tal como se recomienda en las cátedras del curso. Puesto que si se incluyese valores del transiente en el estado estacionario, nuestras estimaciones para el estado estacionario estarían sesgadas por el ruido capturado.
+
+\subsection*{Inciso b: Replication-Deletion}
+
+Si intentásemos eliminar datos de una sola réplica con el fin de generar un estimador para los camiones que esperan más de 20 minutos, entraríamos en un sesgo inducido por la dependencia de los datos. Particularmente, si el camión 500 está esperando aún cuando el camión 501 llega a esperar en cola igualmente, sus tiempos de espera claramente dependen el uno del otro, en este caso el camión 501 depende del 500. 
+
+Para evitar eso y construir un intervalo de confianza, se necesitan observaciones independientes. Lo que lleva a utilizar múltiples réplicas independientes (gracias a la aleatoriedad) y de cada una de ellas eliminar el transiente calculado en el inciso anterior ($l=15000$). 
+
+\subsubsection*{Parámetros}
+
+Dado el resultado del \textbf{Inciso a}, se utilizan los siguientes parámetros:
+
+\begin{itemize}
+    \item $l$: Nos entrega cuántos camiones eliminar del inicio de cada réplica. Se obtuvo mediante el método de Welch en el \textbf{Inciso a}, y su valor es $l=15000$.
+    \item $m'$: Nos entrega el largo de cada réplica, es decir, los camiones atendidos en cada réplica. Según la teoría y la practica debiese ser bastante mayor que $l$, porque después de eliminar los primeros $l$ datos, necesitamos que queden suficientes datos como para hacer la estimación. Se utilizará la regla $m'\geq4\times l$ que nos asegura que existan suficientes datos post-transiente, por lo cual basta con que $m'=60000$. Dado que usar $m'>60000$ supone un mayor costo computacional se usará $m'=60000$ para no gastar tantos recurso y tiempo de computo.
+    \item $n'$: Nos entrega el número de réplicas. Es razonable usar una cantidad de réplicas mayor o igual $100$. Arbitrariamente se escogió $n'=100$.
+\end{itemize}
+
+\subsubsection*{Paso 1: Correr $n'$ réplicas}
+
+Se simulan $n'=100$ réplicas independientes (cada una con una semilla diferente), cada una de largo $m'=60000$ camiones atendidos. Luego se toman los datos que importan, es decir, los datos desde que termina el estado transiente $15000$ hasta los $60000$. Lo que nos dejaría con $45000$ datos correspondientes al estado estacionario. También se procesa la información de los tiempos de espera, para asignar la variable binaria del inciso anterior \ref{eq:variable_binaria} que representaría la estimación solicitada por el gerente (la probabilidad de que un camión haya esperado más de 20 minutos cuando el puerto está en estado estacionario).
+
+\begin{lstlisting}[language=Python]
+# ajustar la matriz para solo tener en cuenta los camiones en estado estacionario
+print(f"\nAjustando {n_prima} réplicas de simulación a {m_prima-l} camiones por réplica (m'-l)...")
+for i, lista_interna in enumerate(tiempos_espera_replicas):
+    tiempos_espera_replicas[i] = lista_interna[l:m_prima]
+
+# binarizar: 1 si el camión esperó más de TIEMPO_LIMITE minutos
+matriz_binaria = transformar_matriz_binaria(tiempos_espera_replicas, TIEMPO_LIMITE)
+\end{lstlisting}
+
+\subsubsection*{Paso 2: Calcular $X_j$ para cada réplica}
+
+Ahora se calcula la proporción de camiones que esperaron más de 20 minutos en el puerto en la réplica $j$, sin contar el transiente. Esto se logra al sumar sobre todos los $i$ que no son los primeros $l=15000$ y dividirlos por la cantidad de camiones que son del estado estacionario, los siguientes $45000$. Matemáticamente hablando sería:
+
+\begin{equation}
+    X_j=\frac{1}{m'-l}\sum_{i=l+1}^{m'} Y_{ij}
+\end{equation}
+
+donde $Y_{ij}=1$, si el camión $i$ de la réplica $j$ esperó más de 20 minutos. Luego, los $X_j$ son independientes pues cada réplica utiliza una semilla distinta, y tienen la misma distribución pues se eliminaron los camiones en estado transiente de cada réplica.
+
+\subsubsection*{Paso 3: Calcular el estimador final}
+
+El estimador aproximadamente insesgado de la probabilidad en estado estacionario es simplemente el promedio de los $X_j$:
+
+\begin{equation}
+    \overline{X}(n')= \frac{1}{n'}\sum_{j=1}^{n'}X_j
+\end{equation}
+
+\subsubsection*{Paso 4: Calcular el intervalo de confianza}
+
+Como los $X_j$ son i.i.d., se aplica la fórmula estándar de los intervalos de confianza con la $t-student$:
+
+\begin{equation}
+    \overline{X}(n') \pm t_{n'-1,1-\alpha/2} \times \sqrt{\frac{S^2(n')}{n'}}
+\end{equation}
+
+Con $\overline{X}(n')$ el estimador, $t_{n'-1,1-\alpha/2}$ el valor crítico $t$ con significancia $\alpha=0.05$ y $n'-1$ grados de libertad y $S^2(n')$ la varianza muestral.
+
+\subsubsection*{Resultados}
+
+Se obtuvo lo siguiente:
+
+\begin{itemize}
+    \item $\bar{X} = 0.1883 \space (18.83\%)$
+    \item $S^2 = 0.000334$
+    \item $t_{99, 0.975} \approx 1.984$
+\end{itemize}
+
+Con lo que el intervalo de confianza queda como:
+
+\begin{align*}
+    0.1883 \pm 1.984 \cdot \sqrt{\frac{0.000334}{100}} &= 0.1883 \pm 0.0036 \\[10pt] % \\[10pt] añade un pequeño espacio vertical
+    &\Rightarrow [0.1847, 0.1919]
+\end{align*}
+
+
+\section*{Anexo}
+
+\printbibliography[title={Bibliografía}]
+
+\end{document}

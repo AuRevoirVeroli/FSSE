@@ -1,0 +1,9 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {section}{Parte 1}{2}{section*.2}%
+\contentsline {section}{Parte 2}{4}{section*.3}%
+\contentsline {subsection}{Inciso a}{4}{section*.4}%
+\contentsline {subsection}{Inciso b}{7}{section*.9}%
+\contentsline {section}{Parte 3}{11}{section*.11}%
+\contentsline {subsection}{Inciso a}{11}{section*.12}%
+\contentsline {subsection}{Inciso b}{14}{section*.15}%
+\contentsline {section}{Bibliografía y Uso de IA}{16}{section*.16}%

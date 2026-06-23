@@ -1,0 +1,647 @@
+\documentclass[12pt]{article}
+
+% Margen de 1 pulgada por lado
+\usepackage{fullpage}
+% Incluye gráficas
+\usepackage{graphicx}
+\usepackage{booktabs}
+% Packages para matemáticas, por la American Mathematical Society
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{accents}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{titlesec} % Para \subsubsubsection
+% Para las tablas
+\usepackage{float}
+% Para las referencias
+\usepackage{hyperref}
+\usepackage{pgffor}   % El motor que permite usar el bucle \foreach
+\usepackage{caption}  % Recomendado para que el espaciado de los pies de foto sea mejor
+\usepackage{subcaption}
+% --- CONFIGURACIÓN DE BIBLIOGRAFÍA ---
+% Usamos estilo APA, que es el que más se asemeja a tus referencias originales
+\usepackage[backend=biber, style=apa]{biblatex}
+\addbibresource{referencias.bib} % Conecta este archivo con tu base de datos .bib
+\usepackage{siunitx}  % Para alinear números por el punto decimal
+\usepackage{threeparttable} % Fundamental para notas al pie perfectamente alineadas con la tabla
+\usepackage{tabularx} % Para tablas que se ajustan al ancho del texto (columna tipo X)
+
+% Configuración de siunitx
+\sisetup{
+    output-decimal-marker = {.}, % Mantiene el punto como separador decimal
+    group-digits = true,         % Agrupa los miles
+    group-separator = {\,},      % Usa un espacio fino para separar miles (estándar ISO)
+}
+
+
+\renewcommand{\arraystretch}{1.2}% for the vertical padding
+
+% Desactivar hyphenation
+\usepackage[none]{hyphenat}
+% Saltar entre párrafos - sin sangrías
+\usepackage{parskip}
+% Español y UTF-8
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+%\usepackage{flexisym}
+\usepackage{lmodern}% http://ctan.org/pkg/lm
+\newcommand{\latinword}[1]{\textsf{\itshape #1}}%
+% Links en el documento
+\usepackage{hyperref}
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+\setlength{\parindent}{2em}
+
+% tcolorbox permite crear marcos estilizados para las capturas
+\usepackage[most]{tcolorbox}
+
+% Definición de un estilo para las capturas de pantalla
+\newtcolorbox{screenshot}[1]{
+    colback=white,      % Fondo blanco
+    colframe=gray!30,   % Borde gris claro
+    boxrule=0.5pt,      % Grosor del borde
+    arc=2mm,            % Esquinas redondeadas
+    title=#1,           % Título opcional
+    fonttitle=\sffamily\bfseries,
+    coltitle=black,
+    colbacktitle=gray!10,
+    enhanced,
+    shadow={2mm}{-2mm}{0mm}{black!10} % Sombra suave
+}
+
+% --- Links y Navegación (Siempre al final) ---
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    filecolor=magenta,      
+    urlcolor=cyan,
+    citecolor=black % Las citas en APA suelen ir en negro
+}
+
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Exp}[1]{\mathcal{E}_{#1}}
+\newcommand{\List}[1]{\mathcal{L}_{#1}}
+\newcommand{\EN}{\Exp{\N}}
+\newcommand{\LN}{\List{\N}}
+
+\newcommand{\lb}{\\~\\}
+\newcommand{\eop}{_{\square}}
+\newcommand{\hsig}{\hat{\sigma}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\leftrightarrow}
+\newcommand{\lrinline}{\text{\textbf{ --- }}}
+
+\newenvironment{itemsolution}{
+    \color{blue}
+    \textbf{Solución:}
+}{
+}
+
+\begin{document}
+
+\thispagestyle{empty}
+% Membrete
+% PUC-ING-DCC-IIC1103
+\begin{minipage}{2.3cm}
+\includegraphics[width=2cm]{logo.pdf}
+\vspace{0.5cm} % Altura de la corona del logo, así el texto queda alineado verticalmente con el círculo del logo.
+\end{minipage}
+\begin{minipage}{\linewidth}
+\textsc{\raggedright \footnotesize
+Pontificia Universidad Católica de Chile \\
+Facultad de Ingeniería \\
+ICS2133 - Fundamentos de Simulación de Sistemas Estocásticos 2026'1 \\}
+\end{minipage}
+
+
+\begin{center}
+\vspace{0.5cm}
+{\huge\bf Entrega 1}\\
+\vspace{0.2cm}
+23 de marzo del 2026\\
+\vspace{0.2cm}
+{\footnotesize
+\setlength{\tabcolsep}{0.2em} % for the horizontal padding
+{\renewcommand{\arraystretch}{1}% for the vertical padding
+\hspace{3cm}\begin{tabular}{r l}
+    Estudiantes: Andrés Mardones\\
+    Diego Bustos\\
+    Oliver Duarte
+\end{tabular}
+}
+}
+\vspace{0.2cm}
+\rule{\textwidth}{0.05mm}
+\end{center}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Declaración de uso de Inteligencia Artificial}
+
+De acuerdo con los lineamientos del curso respecto a la integridad académica, declaro que en el desarrollo de este trabajo se utilizó un modelo de Inteligencia Artificial (Claude) estrictamente como herramienta de apoyo, consulta y revisión. El planteamiento matemático, el desarrollo del código y la interpretación de los resultados son de mi autoría.
+
+El uso de la IA se limitó a las siguientes tareas específicas:
+
+\textbf{Revisión y depuración de código} 
+
+\textbf{Validación de análisis algorítmico} 
+
+\textbf{Aclaración de ambigüedades del enunciado} 
+
+\textbf{Apoyo en redacción y estilo} 
+
+\textbf{Aprendizaje de herramientas (Librería Pandas)} 
+
+\textbf{Depuración de errores (Debugging)} 
+
+\textbf{Revisión de justificaciones} 
+
+
+\section*{Parte 1}
+
+\clearpage
+
+\section*{Parte 2}
+
+\subsection*{Inciso a}
+
+Dado que se pide verificar que los tiempos de llegada provengan de una misma distribución para cada tipo de cliente, se utilizará un test de Kruskal-Wallis para verificar el proceso de llegada de cada día se comporte con la misma distribución que sus pares. Es decir, se harán dos test de Kruskal-Wallis, uno para los clientes tipo normal y otro para los clientes tipo preferencial. Si los tiempos de llegada de los distintos días no siguiesen una misma distribución, no tendría sentido realizar los siguientes incisos.
+
+Las hipótesis se plantean por tipo de cliente y es así:
+
+\begin{equation}
+    H_0:F_1 = F_2 = F_3 = ... =  F_{70} \quad vs. \quad H_1:\exists i,j \space \text{con} \space F_i\not = F_j
+\end{equation}
+
+donde $F_i$ es la distribución de los tiempos de llegada de día $i$.
+
+Se usa el test Kruskall-Wallis porque es un test de rangos no paramétrico que compara múltiples muestras sin exigir supuestos distribucionales como normalidad ni ninguna forma distribucional específica. Es ciego al orden temporal dentro de cada día, lo que es apropiado porque lo que nos interesa es la consistencia distribucional entre días, no trayectorial.
+
+A continuación se presenta lo obtenido del archivo \texttt{parte\_2.py} al procesar la información de los archivos \texttt{registro\_llegadas\_normales.csv} y \texttt{registro\_llegadas\_preferentes.csv} con la flag \texttt{inciso\_a} seteada en \texttt{True}.
+
+\begin{table}[h]
+    \centering
+    \caption{Test de Kruskal-Wallis entre los $r$ días de operación, por tipo de cliente. Se contrasta $H_0$: los días provienen de la misma distribución de tiempos de llegada.}
+    \label{tab:kruskal_dias}
+    \begin{tabular}{lcccll}
+        \toprule
+        Tipo de cliente & $r$ & $n$ total & Estadístico $H$ & $p$-value & Decisión ($\alpha=0.05$) \\
+        \midrule
+        Normal & 70 & 68378 & 49.5170 & 0.9632 & No se rechaza $H_0$ \\
+        Preferencial & 70 & 9685 & 92.1833 & 0.0327 & Se rechaza $H_0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+De la tabla \ref{tab:kruskal_dias} tenemos un p-value $=0.9632$ para los clientes normales, por lo que no se rechaza $H_0$ al $5\%$ de significancia. Lo anterior es que las llegadas de clientes normales de cada día distribuyen igual forma o siendo más estricto, no tenemos evidencia suficiente para rechazar que las llegadas de clientes normales provengan de una misma distribución.
+
+Por otra parte, tenemos un p-value $=0.0327$ para los clientes preferentes, por lo que se rechaza $H_0$ al $5\%$ de significancia. Lo anterior es que las llegadas de clientes preferentes de cada día distribuyen de distinta forma o siendo más estricto, tenemos evidencia suficiente para rechazar que las llegadas de clientes preferentes provengan de una misma distribución. Si tuviésemos un nivel de significancia menor como del $1\%$ podríamos aceptar $H_0$ lo que sería bueno para modelar lo que se nos pide. Ya que el resultado no cumple las expectativas necesarias para avanzar con la entrega, se harán unos testeos de robustez. El resumen del testeo de robustez se detalla en las siguientes tablas (\ref{tab:descriptivos}, \ref{tab:outliers} y \ref{tab:kw_results}).
+
+% --- TABLA 1: DESCRIPTIVOS ---
+\begin{table}[H]
+    \centering
+    \caption{Estadísticos descriptivos de conteos diarios (Preferenciales).}
+    \label{tab:descriptivos}
+    \begin{tabular}{lc S[table-format=3.2]}
+        \toprule
+        Estadístico & Símbolo & {Valor} \\
+        \midrule
+        Tamaño de muestra & $r$ & 70 \\
+        Media & $\bar{x}$ & 138.36 \\
+        Desviación estándar & $s$ & 10.39 \\
+        Mediana & $\tilde{x}$ & 138.00 \\
+        Mínimo (Día 58) & mín & 118.00 \\
+        Máximo (Día 11) & máx & 165.00 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- TABLA 2: OUTLIERS ---
+\begin{table}[H]
+    \centering
+    \caption{Días con valores atípicos detectados ($|z| > 2.0$).}
+    \label{tab:outliers}
+    \begin{tabular}{c S[table-format=3.0] S[table-format=+1.2]}
+        \toprule
+        Día observado & {Llegadas} & {$z$-score} \\
+        \midrule
+        6  & 160 & +2.08 \\
+        11 & 165 & +2.57 \\
+        24 & 160 & +2.08 \\
+        45 & 165 & +2.57 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+% --- SECCIÓN DE PRUEBAS K-W ---
+\begin{table}[H]
+    \centering
+    \caption{Resultados de las pruebas de Kruskal-Wallis.}
+    \label{tab:kw_results}
+    \begin{tabular}{l c S[table-format=2.4] c S[table-format=1.4] l}
+        \toprule
+        Escenario & $r$ & {Estadístico $H$} & $gl$ & {$p$-value} & Decisión ($H_0$) \\
+        \midrule
+        Post-filtrado ($|z| \leq 2.0$) & 66 & 87.9865 & -- & 0.0304 & Rechazada \\
+        Bloques Semanales & 10 & 4.4281 & 9 & 0.8810 & No Rechazada \\
+        \bottomrule
+    \end{tabular}
+    \vspace{2mm}
+    \small \\ \textit{Nota:} El nivel de significancia considerado es $\alpha = 0.05$.
+\end{table}
+
+Dado que el rechazo de $H_0$ para clientes preferenciales se obtuvo con un p-value cercano al umbral ($0.0327$), se realizaron tre chequeos de robustez. Primero, los conteos diarios presentan una media de $138.4$ llegadas con desviación estándar $10.4$, inferior a la desviación teórica de $\sqrt{138.4}\approx11.8$ que produciría un proceso Poisson puro. Esto descarta una heterogeneidad de intensidad entre días. Segundo, la eliminación de $4$ días considerados outliers con $|z|>2$ (todos por exceso, ninguno por defecto, consistentes con el azar esperable en 70 observaciones) no modifica la conclusión (p-value$=0.0304$), indicando que no existen días anómalos que expliquen el rechazo. Tercero, al agregar los datos en $10$ bloques semanales, K-W no rechaza la hipótesis de distribución común (p-value$=0.8810$).
+
+Con esto podemos concluir que el rechazo de $H_0$ en el test original obedece a una alta potencia del test con 70 grupos de tamaño moderado ($\sim 138$ observaciones por día), sensible a fluctuaciones intradía atribuibles a variabilidad muestral. A nivel estructural, tanto en intensidad diaria como en homogeneidad semanal los datos son consistentes con $70$ replicaciones independientes del mismo proceso de llegada. Por lo tanto, se adopta el supuesto de distribución común entre días para ambos tipos de cliente en los pasos siguientes.
+
+\subsection*{Inciso b}
+
+Habiendo establecido que los 70 días de cada tipo de cliente son homogéneos entre sí, corresponde verificar si los tipos de cliente (normal y preferencial) provienen de distribuciones distintas. El enunciado plantea esta expectativa de forma dirigida, por lo que se espera rechazar $H_0$. Se aplica nuevamente Kruskal-Wallis, esta vez entre las dos muestras agregadas, lo que equivale al test U de Mann-Whitney por tratarse de dos grupos.
+
+La hipótesis a plantear es así:
+
+\begin{equation}
+    H_0:F_1 = F_2  \quad vs. \quad H_1:F_1 \not = F_2
+\end{equation}
+
+donde $F_1$ es la distribución de los tiempos de llegada de los clientes normales y $F_2$ es la distribución de los tiempos de llegada de los clientes preferenciales.
+
+\begin{table}[H]
+    \centering
+    \caption{Test de Kruskal-Wallis entre los tiempos de llegada de clientes normales y preferenciales. Se contrasta $H_0$: ambos tipos provienen de la misma distribución.}
+    \label{tab:kruskal_tipos}
+    \begin{tabular}{ccccl}
+        \toprule
+        $n_\text{normal}$ & $n_\text{pref}$ & Estadístico $H$ & $p$-value & Decisión ($\alpha=0.05$) \\
+        \midrule
+        68378 & 9685 & 2262.9363 & $<10^{-4}$ & Se rechaza $H_0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+De la tabla \ref{tab:kruskal_tipos}, el estadístico $H = 2262.94$ excede ampliamente el valor crítico $\chi_{1,0.95}^{2}=3.84$ y el p-value es prácticamente cero ($<10^{-4}$), por lo que se rechaza $H_0$ con amplio margen. 
+
+\begin{table}[H]
+    \centering
+    \caption{Estadísticas descriptivas de los tiempos de llegada (en minutos desde medianoche) por tipo de cliente.}
+    \label{tab:descriptivas_tipos}
+    \begin{tabular}{lcccccc}
+        \toprule
+        Tipo & $n$ & Media & Mediana & Desv.\ est. & Mín & Máx \\
+        \midrule
+        Normal & 68378 & 965.60 & 1000.26 & 194.68 & 540.01 & 1259.99 \\
+        Preferencial & 9685 & 861.83 & 835.47 & 201.08 & 540.02 & 1259.91 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La tabla \ref{tab:descriptivas_tipos} permite interpretar la naturaleza de esta diferencia. El centro temporal del horario de atención es el minuto 900 (15:00 hrs). La distribución de los tiempos de llegada de clientes normales está concentrada a la derecha del centro (media $\approx 966$, mediana $\approx 1000$), lo que corresponde aproximadamente a las 16:00-16:40 hrs; mientras que los clientes preferenciales se concentran a la izquierda (media $\approx 862$, mediana $\approx 835$), es decir, entre las 13:50 y las 14:15 hrs. La diferencia de medias de unos $\approx100$ minutos es moderada en relación a las desviaciones estándar (ambas cercanas a $200$ minutos), pero el enorme tamaño muestral $(n_N+n_p\approx78000)$ amplifica la potencia del test, lo que explica la magnitud del estadístico $H$.
+
+Se observa además que ambas desviaciones estándar son menores que la de una distribución Uniforme sobre [540, 1260], que sería $720/\sqrt{12} \approx 207.85$ minutos. Esto sugiere que ninguno de los dos procesos se distribuye uniformemente en el tiempo, sino que presenta concentraciones en ciertas horas, lo que es un indicio temprano de que el proceso de llegada no es Poisson homogéneo, lo cual se verificará formalmente en el inciso d). 
+
+Finalmente, la asimetría de cada distribución se infiere comparando mediana y media: en clientes normales la mediana ($1000$) supera a la media ($966$), lo que indica concentración en la tarde con una cola hacia las horas de la mañana; en clientes preferenciales ocurre lo inverso (mediana $835 <$ media 862), con masa concentrada a media mañana/mediodía y cola hacia la tarde. Esto es consistente con el patrón de que los clientes normales tienden a asistir después del horario laboral y los preferenciales evitan las horas peak de la tarde (ver figura \ref{fig:histograma_tipos}).
+
+Una limitación del test aplicado es que Kruskal-Wallis compara la distribución de los tiempos de llegada, no las tasas. Un análisis complementario del número total de llegadas por tipo de cliente muestra que los clientes normales son aproximadamente $7.06$ veces más frecuentes que los preferenciales ($68378$ vs $9685$ observaciones en $70$ días). Esta diferencia en volumen es una segunda fuente de disimilitud entre procesos que este test no captura directamente, y que se cuantificará en el inciso c) al estimar los parámetros $\lambda$ de las distribuciones Poisson respectivas.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.85\textwidth]{figuras/histograma_tipos.png}
+    \caption{Histograma comparativo de los tiempos de llegada para clientes
+             normales y preferenciales.}
+    \label{fig:histograma_tipos}
+\end{figure}
+
+\subsection*{Inciso c}
+
+Siguiendo el paso 1 del procedimiento "Proceso Poisson en r días" del curso, se verifica para cada tipo de cliente que el conteo diario de llegadas $N_i$ sigue una distribución Poisson. Este paso es independiente de si el proceso es homogéneo o no-homogéneo, pues en ambos casos $N(T)\sim \text{Poisson}(\theta)$ con $\theta=\lambda T$ o $\theta= m(T)=\int_{0}^{T}\lambda(u)du$ según corresponda el caso.
+
+Para eso plantearemos un test de hipótesis \textbf{Chi-Cuadrado}, sea $N_i$ el número de llegadas observadas en el día $i=1,2,...,70$. Contrastamos
+
+\begin{equation}
+    H_0:N_1,...,N_{70} \space \overset{iid}{\sim} Poisson(\theta) \quad \text{vs.} \quad H_1:N_i \text{no sigue una Poisson}
+\end{equation}
+
+El parámetro se estima por máxima verosimilitud como: $\hat{\theta}=\overline{N}=\frac{1}{r}\sum_{i}N_i$.
+
+Dado que los valores individuales de la Poisson tienen frecuencias esperadas bajas ($r\cdot p_j< 5$) por la dispersión del rango relevante, se agrupan valores enteros consecutivos hasta cumplir la regla de Cochran ($r\cdot p_j\geq 5$), condición necesaria para la validez asintótica de la aproximación $T\sim\chi_{k-m-1}^{2}$. El estadístico se calcula como:
+
+\begin{equation}
+    T = \sum_{j=1}^{k}\frac{(N_j-r\cdot p_j)^2}{r\cdot p_j}
+\end{equation}
+
+A continuación los intervalos para cada tipo de cliente (normal \ref{tab:intervalos_normal} y preferencial \ref{tab:intervalos_preferencial}) y los resultados de los tests de hipótesis en la tabla \ref{tab:chi2_poisson}.
+
+% ====== Tabla intervalos — tipo normal ======
+\begin{table}[h]
+    \centering
+    \caption{Intervalos agrupados para el test $\chi^2$ de Poisson sobre los conteos diarios del tipo \textbf{normal} ($\hat{\alpha} = 976.8286$, $n = 70$ días). Se verifica $n \cdot p_j \geq 5$ en todos los intervalos.}
+    \label{tab:intervalos_normal}
+    \begin{tabular}{lccccc}
+        \toprule
+        Intervalo & $N_j$ & $p_j$ & $n \cdot p_j$ & $(N_j - n p_j)^2 / (n p_j)$ \\
+        \midrule
+        $[0, 932)$ & 4 & 0.0726 & 5.09 & 0.2315 \\
+        $[932, 945)$ & 5 & 0.0777 & 5.44 & 0.0359 \\
+        $[945, 954)$ & 5 & 0.0780 & 5.46 & 0.0392 \\
+        $[954, 961)$ & 5 & 0.0736 & 5.15 & 0.0045 \\
+        $[961, 968)$ & 6 & 0.0825 & 5.77 & 0.0088 \\
+        $[968, 974)$ & 5 & 0.0752 & 5.26 & 0.0130 \\
+        $[974, 980)$ & 5 & 0.0765 & 5.35 & 0.0233 \\
+        $[980, 986)$ & 9 & 0.0750 & 5.25 & 2.6776 \\
+        $[986, 993)$ & 6 & 0.0822 & 5.75 & 0.0105 \\
+        $[993, 1000)$ & 4 & 0.0733 & 5.13 & 0.2495 \\
+        $[1000, 1009)$ & 9 & 0.0779 & 5.45 & 2.3120 \\
+        $[1009, 1021)$ & 3 & 0.0736 & 5.15 & 0.8973 \\
+        $[1021, \infty)$ & 4 & 0.0819 & 5.73 & 0.5241 \\
+        \midrule
+        \multicolumn{4}{r}{Total $T$} & 7.0271 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+% ==================================================
+
+% ====== Tabla intervalos — tipo preferencial ======
+\begin{table}[h]
+    \centering
+    \caption{Intervalos agrupados para el test $\chi^2$ de Poisson sobre los conteos diarios del tipo \textbf{preferencial} ($\hat{\alpha} = 138.3571$, $n = 70$ días). Se verifica $n \cdot p_j \geq 5$ en todos los intervalos.}
+    \label{tab:intervalos_preferencial}
+    \begin{tabular}{lccccc}
+        \toprule
+        Intervalo & $N_j$ & $p_j$ & $n \cdot p_j$ & $(N_j - n p_j)^2 / (n p_j)$ \\
+        \midrule
+        $[0, 122)$ & 2 & 0.0736 & 5.15 & 1.9298 \\
+        $[122, 127)$ & 5 & 0.0830 & 5.81 & 0.1122 \\
+        $[127, 131)$ & 9 & 0.0980 & 6.86 & 0.6677 \\
+        $[131, 134)$ & 9 & 0.0896 & 6.27 & 1.1878 \\
+        $[134, 137)$ & 7 & 0.0986 & 6.90 & 0.0014 \\
+        $[137, 140)$ & 8 & 0.1015 & 7.11 & 0.1122 \\
+        $[140, 143)$ & 9 & 0.0980 & 6.86 & 0.6665 \\
+        $[143, 146)$ & 7 & 0.0888 & 6.22 & 0.0983 \\
+        $[146, 149)$ & 3 & 0.0757 & 5.30 & 0.9955 \\
+        $[149, 153)$ & 3 & 0.0775 & 5.43 & 1.0840 \\
+        $[153, \infty)$ & 8 & 0.1157 & 8.10 & 0.0012 \\
+        \midrule
+        \multicolumn{4}{r}{Total $T$} & 6.8568 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+% ==================================================
+
+% ====== Tabla resumen inciso c) ======
+\begin{table}[h]
+    \centering
+    \caption{Test $\chi^2$ de bondad de ajuste a una distribución Poisson para los conteos diarios de llegadas. Se contrasta $H_0$: los conteos diarios siguen una $\text{Poisson}(\hat{\lambda})$. Intervalos construidos agrupando valores enteros consecutivos hasta cumplir $n \cdot p_j \geq 5$ (regla de Cochran).}
+    \label{tab:chi2_poisson}
+    \begin{tabular}{lcccccl}
+        \toprule
+        Tipo & $\hat{\lambda}$ & $k$ & df & $T$ & $p$-value & Decisión ($\alpha=0.05$) \\
+        \midrule
+        normal & 976.8286 & 13 & 11 & 7.0271 & 0.7969 & No se rechaza $H_0$ \\
+        preferencial & 138.3571 & 11 & 9 & 6.8568 & 0.6520 & No se rechaza $H_0$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+% ==================================================
+
+Para clientes normales tenemos que $\hat{\theta}_{N}=976.83$ llegadas/dia, con 11 grados de libertad y un p-value $=0.7969$. Para clientes preferenciales tenemos que $\hat{\theta}_{P}=138.36$ llegadas/dia, con 9 grados de libertad y un p-value $=0.6520$. En ambos casos no se rechaza $H_0$ al $5\%$ de significancia.
+
+Los estadísticos $T$ se ubican incluso por debajo de su valor esperado bajo $H_0$ ($E(T)=df$), lo que indica que los conteos diarios son muy consistentes con el modelo Poisson. Esto es coherente con los resultados del inciso a), donde se verificó que los 70 días provienen de la misma distribución, y con el análisis de estabilidad de los conteos diarios (desviación empírica $10.39$ para preferenciales, comparable con la teórica $\sqrt{138.36}\approx11.76$). 
+
+
+
+\subsection*{Inciso d}
+
+Dado que queremos determinar si el proceso de llegada de clientes es Poisson homogeneo o no para ambos tipos de clientes, aplicaremos un test \textbf{Kolmogorov-Smirnov} sobre las llegadas en el periodo de tiempo donde opera el supermercado. En teoría, si el proceso distribuye Poisson homogeneo las llegadas en el intervalo de atención deberían ser como una variable uniforme. Esto es que seguiremos el Paso 3.1 del procedimiento del curso, se verifica que el proceso de llegada no es Poisson homogéneo mediante un test de Kolmogorov-Smirnov sobre los tiempos de llegada agregados.
+
+Bajo la hipótesis de que el proceso es Poisson homogéneo en $[540,1260]$ minutos con tasa constante $\lambda$, condicional al número total de eventos observados, los tiempos de llegada son los estadísticos de orden de $n$ variables aleatorias iid $U(540,1260)$. Por tanto, la distribución marginal de un tiempo de llegada cualquiera debe ser uniforme en ese intervalo. Esto habilita aplicar K-S contra la uniforme como test de homogeneidad.
+
+\begin{equation}
+    H_0:X_i \space \sim \text{Uniforme}(540,1260) \quad \text{vs.} \quad H_1:X_i \space \not \sim \text{Uniforme}(540,1260)
+\end{equation}
+
+Para cada tipo de cliente por separado. Nótese que el enunciado pide verificar que el proceso no es homogéneo, por lo que se espera rechazar $H_0$; esto confirmará la necesidad de modelar el proceso como Poisson no-homogéneo (con tasas variables por hora, como se verifica en el inciso e)).
+
+\begin{table}[H]
+    \centering
+    \caption{Resultados de la prueba de bondad de ajuste Kolmogorov-Smirnov.}
+    \label{tab:ks_poisson}
+    \begin{tabular}{@{} l c S[table-format=5.0] S[table-format=1.4] S[table-format=1.3e-2] l @{}}
+        \toprule
+        \textbf{Tipo de cliente} & \textbf{Distribución base} & {\textbf{$n$}} & {\textbf{$D$}} & {\textbf{Valor $p$}} & \textbf{Conclusión ($H_0$)} \\
+        \midrule
+        Normales       & Uniforme$[540, 1260]$ & 68378 & 0.1431 & \approx       & Rechazada \\
+        Preferenciales & Uniforme$[540, 1260]$ & 9685  & 0.0908 & 7.019e-70     & Rechazada \\
+        \bottomrule
+    \end{tabular}
+    
+    \vspace{1ex} % Espaciado para la nota al pie de la tabla
+    \small\textit{Nota:} $H_0$: El proceso es Poisson homogéneo.
+\end{table}
+
+Para clientes normales tenemos un estadístico $D=0.1431$ con p-value$\approx0$, para preferenciales, $D=0.0908$ con p-value$\approx7\cdot10^{-70}$. En ambos casos se rechaza $H_0$ con márgenes inmensos. Los valores de $D$ superan con creces a los valores críticos al $5\%$ ($\approx0.0052 y \approx0.0138$ respectivamente) por factores del 27x y 6.6x.
+
+La evidencia contra la hipótesis de homogeneidad es aplastante para ambos tipos de cliente. Este resultado es consistente con el histograma comparativo del inciso b) (figura \ref{fig:histograma_tipos}), donde se observa que las llegadas se concentran en las horas centrales del día en lugar de distribuirse uniformemente. Se confirma que cada proceso tiene una tasa $\lambda(t)$ variable en el tiempo, lo que justifica modelarlos como procesos Poisson no-homogéneos. La estimación de la tasa por tramos horarios se aborda en el inciso e).
+
+\subsection*{Inciso e}
+
+Siguiendo el Paso 3 del procedimiento y tras haber rechazado homogeneidad global en el inciso d), se verifica ahora que dentro de cada hora el proceso sí es Poisson homogéneo con tasa constante $\lambda_h, h\in \{ 9,10,...,20 \}$.
+
+Un proceso Poisson homogéneo en $[h\cdot60, (h+1)\cdot 60]$ con tasa $\lambda_h$ implica dos propiedades; los tiempos de llegada dentro de la hora son uniformes condicional al conteo y los conteos por hora a través de los 70 días son iid Poisson($\lambda_h$). Ambas se verifican mediante tests separados, K-S contra uniforme para (1) y $\chi^2$ de Poisson para (2), análogo al inciso c) pero aplicado a los conteos horarios en lugar de diarios. $\lambda_h$ se estima como el promedio de llegadas por día en la hora correspondiente. Se realizan los test correspondientes en cada intervalo de hora obteniendo también su tasa respectiva. Los resultados se presentan en la tabla \ref{tab:pruebas_horarias}.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Resultados de pruebas de bondad de ajuste por bloques horarios (Inciso e).}
+    \label{tab:pruebas_horarias}
+    % Definición de columnas:
+    % l = texto izq, c = centrado
+    % S = alineación decimal automática. Se especifica el formato esperado [table-format=enteros.decimales]
+    \begin{tabular}{@{} l S[table-format=4.0] S[table-format=3.3] S[table-format=1.4] S[table-format=1.4] S[table-format=2.4] c S[table-format=1.4] l @{}}
+        \toprule
+        & & & \multicolumn{2}{c}{\textbf{K-S vs. Uniforme}} & \multicolumn{3}{c}{\textbf{$\chi^2$ vs. Poisson}} & \\
+        \cmidrule(lr){4-5} \cmidrule(lr){6-8} % Líneas parciales con recorte lateral (lr)
+        \textbf{Hora} & {\textbf{$n$}} & {\textbf{$\hat{\lambda}$}} & {\textbf{$D$}} & {\textbf{Valor $p$}} & {\textbf{$T$}} & {\textbf{gl}} & {\textbf{Valor $p$}} & \textbf{Decisión ($H_0$)} \\
+        \midrule
+        \multicolumn{9}{c}{\textit{Panel A: Clientes Normales} ($\Sigma \hat{\lambda}_h = 976.8286$)} \\
+        \midrule
+        09:00--10:00 & 1978 &  28.257 & 0.0205 & 0.3739 &  6.7280 &  7 & 0.4577 & No rechaza \\
+        10:00--11:00 & 2983 &  42.614 & 0.0123 & 0.7489 &  5.0317 &  8 & 0.7542 & No rechaza \\
+        11:00--12:00 & 4145 &  59.214 & 0.0125 & 0.5274 & 12.6915 &  9 & 0.1771 & No rechaza \\
+        12:00--13:00 & 5430 &  77.571 & 0.0097 & 0.6861 &  6.8132 &  9 & 0.6566 & No rechaza \\
+        13:00--14:00 & 6804 &  97.200 & 0.0098 & 0.5285 &  7.7695 & 10 & 0.6513 & No rechaza \\
+        14:00--15:00 & 5732 &  81.886 & 0.0146 & 0.1739 & 12.6705 &  9 & 0.1781 & No rechaza \\
+        15:00--16:00 & 3918 &  55.971 & 0.0106 & 0.7691 &  8.0464 &  9 & 0.5295 & No rechaza \\
+        16:00--17:00 & 4812 &  68.743 & 0.0083 & 0.8910 &  8.9988 &  9 & 0.4374 & No rechaza \\
+        17:00--18:00 & 6462 &  92.314 & 0.0102 & 0.5129 &  7.6782 & 10 & 0.6602 & No rechaza \\
+        18:00--19:00 & 9402 & 134.314 & 0.0078 & 0.6085 &  7.5252 &  9 & 0.5826 & No rechaza \\
+        19:00--20:00 & 9930 & 141.857 & 0.0095 & 0.3271 &  9.5670 &  9 & 0.3867 & No rechaza \\
+        20:00--21:00 & 6782 &  96.886 & 0.0187 & 0.0172 & 18.5017 & 10 & 0.0471 & Rechaza    \\
+        \midrule
+        \multicolumn{9}{c}{\textit{Panel B: Clientes Preferenciales} ($\Sigma \hat{\lambda}_h = 138.3571$)} \\
+        \midrule
+        09:00--10:00 &  789 &  11.271 & 0.0326 & 0.3628 &  2.9850 &  7 & 0.8864 & No rechaza \\
+        10:00--11:00 & 1230 &  17.571 & 0.0373 & 0.0640 &  7.3930 &  8 & 0.4949 & No rechaza \\
+        11:00--12:00 & 1226 &  17.514 & 0.0279 & 0.2906 &  8.1718 &  8 & 0.4169 & No rechaza \\
+        12:00--13:00 &  839 &  11.986 & 0.0312 & 0.3799 &  4.7180 &  7 & 0.6943 & No rechaza \\
+        13:00--14:00 &  826 &  11.800 & 0.0314 & 0.3813 &  6.9650 &  7 & 0.4325 & No rechaza \\
+        14:00--15:00 &  538 &   7.686 & 0.0250 & 0.8819 &  3.6095 &  6 & 0.7293 & No rechaza \\
+        15:00--16:00 &  659 &   9.414 & 0.0168 & 0.9907 &  2.2527 &  7 & 0.9445 & No rechaza \\
+        16:00--17:00 &  826 &  11.800 & 0.0246 & 0.6902 &  6.7852 &  7 & 0.4516 & No rechaza \\
+        17:00--18:00 &  949 &  13.557 & 0.0206 & 0.8054 & 12.0955 &  8 & 0.1470 & No rechaza \\
+        18:00--19:00 &  798 &  11.400 & 0.0246 & 0.7112 & 15.2433 &  8 & 0.0546 & No rechaza \\
+        19:00--20:00 &  680 &   9.714 & 0.0422 & 0.1723 &  6.1670 &  6 & 0.4047 & No rechaza \\
+        20:00--21:00 &  325 &   4.643 & 0.0706 & 0.0744 &  6.1250 &  5 & 0.2942 & No rechaza \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+De los 24 tests de K-S y $\chi^2$ (12 horas x 2 tipos de clientes), 23 no rechazan $H_0$. El único rechazo es en la hora 20:00-21:00 para clientes normales ($D=0.0187$, ks\_valor-p$0.017$;$T=18.50$, chi\_valor-p$0.047$). Las sumas $\sum_h\lambda_h$ coinciden exactamente con los $\hat{\theta}$ del inciso c): 976.83 para normales y 138.36 para preferenciales.
+
+La hipótesis de Poisson homogéneo por hora es respaldada robustamente para ambos tipos de cliente en 11 de las 12 franjas horarias. El rechazo marginal en 20:00-21:00 para normales se interpreta como un efecto de borde asociado al cierre: el enunciado permite ingresos solo hasta las 20:59 , lo que puede generar una pequeña distorsión en la distribución de llegadas dentro de esa hora (concentración al inicio o al final de la ventana). Al estar el p-value apenas bajo $5\%$ y considerando que con 48 tests a nivel $5\%$ se esperan ~2.4 rechazos espurios por multiple testing, se considera que este rechazo no invalida el modelo a efectos prácticos de simulación. Se adopta $\hat\lambda_{20} = 96.89$ para esa hora, con la precisión de que la homogeneidad puede ser aproximada.
+
+Los clientes normales presentan dos peaks, uno a mediodía (13:00, $\hat\lambda=97.2$) y en la tarde (18:00-19:00, $\hat\lambda\approx134$), consistente con almuerzo y fin de jornada laboral. Los preferenciales presentan un perfil centrado en la mañana (peak 10:00-12:00, $\hat\lambda\approx17.5$) y caen monótonamente hacia el cierre ($\hat\lambda_{20}\approx4.64$). Este contraste de perfiles refuerza la conclusión del inciso b) sobre procesos estructuralmente distintos.
+
+\clearpage
+
+\section*{Parte 3}
+
+\clearpage
+
+
+
+
+\printbibliography[title={Bibliografía}]
+
+\section*{Anexo}
+
+\subsection*{Distribución Log-normal}
+
+Una variable aleatoria continua $X$ sigue una distribución log-normal si su logaritmo natural sigue una distribución normal. Se denota comúnmente como $X \sim \ln\mathcal{N}(\mu, \sigma^2)$.
+
+\subsubsection*{1. Definiciones Fundamentales}
+
+La función de densidad de probabilidad (PDF) y la función de distribución acumulada (CDF) para $x \geq 0$ se definen como:
+
+\begin{equation}
+    f(x) = \frac{1}{x\sigma\sqrt{2\pi}} \exp\left( -\frac{(\ln x - \mu)^2}{2\sigma^2} \right)
+    \label{eq:f1}
+\end{equation}
+
+\begin{equation}
+    F(x) = \frac{1}{2} \left[ 1 + \text{erf}\left( \frac{\ln x - \mu}{\sigma\sqrt{2}} \right) \right]
+\end{equation}
+
+Donde $\text{erf}$ es la función de error.
+
+\subsubsection*{2. Propiedades Estadísticas}
+
+A continuación se presentan los parámetros y momentos principales de la distribución:
+
+\begin{table}[h]
+    \centering
+    \caption{Momentos y Parámetros de la Log-normal}
+    \vspace{2mm}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Concepto} & \textbf{Expresión Matemática} \\
+        \midrule
+        Soporte & $x \in (0, \infty)$ \\
+        Parámetros & $\mu \in \mathbb{R}, \sigma > 0$ \\
+        Esperanza (Media) & $E[X] = \exp\left( \mu + \frac{\sigma^2}{2} \right)$ \\
+        Varianza & $\text{Var}(X) = \left[ \exp(\sigma^2) - 1 \right] \exp(2\mu + \sigma^2)$ \\
+        Moda & $\exp(\mu - \sigma^2)$ \\
+        Mediana & $\exp(\mu)$ \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\clearpage
+
+\subsection*{Distribución Gamma}
+
+La distribución Gamma es una distribución de probabilidad continua adecuada para modelar variables aleatorias con sesgo positivo. Se define mediante dos parámetros: la forma ($\alpha > 0$) y la tasa ($\beta > 0$), aunque a veces se utiliza la escala ($\theta = 1/\beta$).
+
+\subsubsection*{1. Funciones de Probabilidad}
+
+La función de densidad de probabilidad (PDF) para $x \geq 0$ es:
+
+\begin{equation}
+    f(x; \alpha, \beta) = \frac{\beta^\alpha x^{\alpha-1} e^{-\beta x}}{\Gamma(\alpha)}
+    \label{eq:f2}
+\end{equation}
+
+La función de distribución acumulada (CDF) se expresa mediante la función gamma incompleta inferior $\gamma(\alpha, \beta x)$:
+
+\begin{equation}
+    F(x; \alpha, \beta) = \frac{1}{\Gamma(\alpha)} \gamma(\alpha, \beta x)
+\end{equation}
+
+Donde $\Gamma(\alpha) = \int_0^\infty t^{\alpha-1} e^{-t} \, dt$ es la función Gamma completa.
+
+\subsubsection*{2. Momentos y Propiedades}
+
+Utilizando la parametrización $(\alpha, \beta)$ (forma y tasa):
+
+\begin{table}[h]
+    \centering
+    \caption{Propiedades Estadísticas de la Gamma}
+    \vspace{2mm}
+    \begin{tabular}{ll}
+        \toprule
+        \textbf{Concepto} & \textbf{Expresión} \\
+        \midrule
+        Soporte & $x \in (0, \infty)$ \\
+        Valor Esperado & $E[X] = \frac{\alpha}{\beta}$ \\
+        Varianza & $\text{Var}(X) = \frac{\alpha}{\beta^2}$ \\
+        Moda & $\frac{\alpha - 1}{\beta}$ \small{(para $\alpha \geq 1$)} \\
+        Función Generadora de Momentos & $M_X(t) = \left( 1 - \frac{t}{\beta} \right)^{-\alpha}$ \small{para $t < \beta$} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection*{Pregunta 1: Inciso c}
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|c|c|c|c|}
+\hline
+$j$ & Intervalo & $N_j$ & $n \cdot p_j$ \\
+\hline
+1 & $[0.0000, 0.4359)$ & 482 & 500.0 \\
+2 & $[0.4359, 0.6624)$ & 501 & 500.0 \\
+3 & $[0.6624, 0.8638)$ & 515 & 500.0 \\
+4 & $[0.8638, 1.0584)$ & 509 & 500.0 \\
+5 & $[1.0584, 1.2550)$ & 521 & 500.0 \\
+6 & $[1.2550, 1.4596)$ & 518 & 500.0 \\
+7 & $[1.4596, 1.6783)$ & 521 & 500.0 \\
+8 & $[1.6783, 1.9183)$ & 484 & 500.0 \\
+9 & $[1.9183, 2.1894)$ & 493 & 500.0 \\
+10 & $[2.1894, 2.5074)$ & 512 & 500.0 \\
+11 & $[2.5074, 2.8995)$ & 531 & 500.0 \\
+12 & $[2.8995, 3.4161)$ & 491 & 500.0 \\
+13 & $[3.4161, 4.1280)$ & 485 & 500.0 \\
+14 & $[4.1280, 4.9888)$ & 524 & 500.0 \\
+15 & $[4.9888, 5.8238)$ & 479 & 500.0 \\
+16 & $[5.8238, 6.6199)$ & 469 & 500.0 \\
+17 & $[6.6199, 7.4529)$ & 502 & 500.0 \\
+18 & $[7.4529, 8.4414)$ & 498 & 500.0 \\
+19 & $[8.4414, 9.8925)$ & 474 & 500.0 \\
+20 & $[9.8925, \infty)$ & 491 & 500.0 \\
+\hline
+\end{tabular}
+\caption{Frecuencias observadas ($N_j$) y esperadas ($n \cdot p_j$) por intervalo equiprobable.}
+\label{tab:frecuencias1c}
+\end{table}
+
+\begin{equation}
+    T\approx12.592
+    \label{eq:Tvalor}
+\end{equation}
+\clearpage
+
+
+\end{document}

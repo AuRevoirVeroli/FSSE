@@ -1,0 +1,510 @@
+\documentclass[12pt]{article}
+
+% Margen de 1 pulgada por lado
+\usepackage[margin=1in]{geometry}
+% Incluye gráficas
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+% Packages para matemáticas, por la American Mathematical Society
+\usepackage{amssymb}
+\usepackage{amsmath}
+% \usepackage{enumitem}
+\usepackage{xcolor}
+% \usepackage{titlesec} % Para \subsubsubsection
+% Para las tablas
+\usepackage{float}
+% Para las referencias
+\usepackage{hyperref}
+\usepackage{pgffor}   % El motor que permite usar el bucle \foreach
+\usepackage{caption}  % Recomendado para que el espaciado de los pies de foto sea mejor
+\usepackage{subcaption}
+% --- CONFIGURACIÓN DE BIBLIOGRAFÍA ---
+% Usamos estilo APA, que es el que más se asemeja a tus referencias originales
+\usepackage[backend=biber, style=apa]{biblatex}
+\addbibresource{referencias.bib} % Conecta este archivo con tu base de datos .bib
+\usepackage{siunitx}  % Para alinear números por el punto decimal
+\usepackage{threeparttable} % Fundamental para notas al pie perfectamente alineadas con la tabla
+\usepackage{tabularx} % Para tablas que se ajustan al ancho del texto (columna tipo X)
+\usepackage{xltabular}
+% Configuración de siunitx
+\sisetup{
+	output-decimal-marker = {.}, % Mantiene el punto como separador decimal
+	group-digits = true,         % Agrupa los miles
+	group-separator = {\,},      % Usa un espacio fino para separar miles (estándar ISO)
+}
+
+\usepackage{listings}
+
+\renewcommand{\arraystretch}{1.2}% for the vertical padding
+
+% Desactivar hyphenation
+\usepackage[none]{hyphenat}
+% Saltar entre párrafos - sin sangrías
+\usepackage{parskip}
+% Español y UTF-8
+\usepackage[spanish, es-tabla]{babel}
+\usepackage[utf8]{inputenc}
+%\usepackage{flexisym}
+\usepackage{lmodern}% http://ctan.org/pkg/lm
+\newcommand{\latinword}[1]{\textsf{\itshape #1}}%
+% Links en el documento
+\usepackage{hyperref}
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+\setlength{\parindent}{2em}
+
+% tcolorbox permite crear marcos estilizados para las capturas
+\usepackage[most]{tcolorbox}
+
+% Definición de un estilo para las capturas de pantalla
+\newtcolorbox{screenshot}[1]{
+	colback=white,      % Fondo blanco
+	colframe=gray!30,   % Borde gris claro
+	boxrule=0.5pt,      % Grosor del borde
+	arc=2mm,            % Esquinas redondeadas
+	title=#1,           % Título opcional
+	fonttitle=\sffamily\bfseries,
+	coltitle=black,
+	colbacktitle=gray!10,
+	enhanced,
+	shadow={2mm}{-2mm}{0mm}{black!10} % Sombra suave
+}
+
+% Definición del entorno personalizado "reflexion"
+\newtcolorbox{reflexion}{
+	enhanced,              % Activa opciones gráficas avanzadas
+	breakable,             % Permite que la caja se corte si hay un salto de página
+	colback=gray!10!white, % Color de fondo: gris claro (10% gris, 90% blanco)
+	colframe=gray!60!black,% Color del borde exterior
+	boxrule=0.5pt,         % Grosor de la línea del borde
+	arc=2pt,               % Radio de curvatura de las esquinas (ligeramente redondeadas)
+	left=3mm,              % Margen interno izquierdo
+	right=3mm,             % Margen interno derecho
+	top=2mm,               % Margen interno superior
+	bottom=2mm,            % Margen interno inferior
+	drop fuzzy shadow,     % (Opcional) Añade una sombra suave para destacar la caja
+	% title=\textbf{Reflexión Antigua}, % Descomenta esta línea si deseas un título en la caja
+}
+
+% --- Links y Navegación (Siempre al final) ---
+\usepackage{hyperref}
+\hypersetup{
+	colorlinks=true,
+	linkcolor=blue,
+	filecolor=magenta,      
+	urlcolor=cyan,
+	citecolor=black % Las citas en APA suelen ir en negro
+}
+
+\setlength{\headheight}{15.2pt}
+\setlength{\headsep}{5pt}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Exp}[1]{\mathcal{E}_{#1}}
+\newcommand{\List}[1]{\mathcal{L}_{#1}}
+\newcommand{\EN}{\Exp{\N}}
+\newcommand{\LN}{\List{\N}}
+
+\newcommand{\lb}{\\~\\}
+\newcommand{\eop}{_{\square}}
+\newcommand{\hsig}{\hat{\sigma}}
+\newcommand{\ra}{\rightarrow}
+\newcommand{\lra}{\leftrightarrow}
+\newcommand{\lrinline}{\text{\textbf{ --- }}}
+
+\newenvironment{itemsolution}{
+	\color{blue}
+	\textbf{Solución:}
+}{
+}
+
+\begin{document}
+	
+	\thispagestyle{empty}
+	% Membrete
+	% PUC-ING-DCC-IIC1103
+	\begin{minipage}{2.3cm}
+		\includegraphics[width=2cm]{logo.pdf}
+		\vspace{0.5cm} % Altura de la corona del logo, así el texto queda alineado verticalmente con el círculo del logo.
+	\end{minipage}
+	\begin{minipage}{\linewidth}
+		\textsc{\raggedright \footnotesize
+			Pontificia Universidad Católica de Chile \\
+			Facultad de Ingeniería \\
+			ICS2133 - Fundamentos de Simulación de Sistemas Estocásticos 2026'1 \\}
+	\end{minipage}
+	
+	
+	\begin{center}
+		\vspace{0.5cm}
+		{\huge\bf Entrega 2: Proyecto Semestral}\\
+		\vspace{0.2cm}
+		8 de junio del 2026\\
+		\vspace{0.2cm}
+		{\footnotesize
+			\setlength{\tabcolsep}{0.2em} % for the horizontal padding
+			{\renewcommand{\arraystretch}{1}% for the vertical padding
+				\hspace{3cm}\begin{tabular}{r l}
+					Estudiante: &Diego Bustos \\
+					&Andrés Mardones \\
+					&Oliver Duarte
+				\end{tabular}
+			}
+		}
+		\vspace{0.2cm}
+		\rule{\textwidth}{0.05mm}
+	\end{center}
+	
+	\tableofcontents
+	\clearpage
+	%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\section*{Parte 1}
+\addcontentsline{toc}{section}{Parte 1}
+
+\begin{reflexion}
+	Para reproducir los resultados, ejecutar \texttt{python E2\_Ejecucion\_Parte1.py}, script principal que lanza una réplica de un día de operación y escribe el archivo de log. El modelo se apoya en tres archivos con la siguiente dependencia: \texttt{E2\_Ejecucion\_Parte1.py} importa la clase \texttt{Operacion\_Supermercado} desde \texttt{E2\_Parte1.py}, la cual a su vez importa la clase \texttt{Clientes} desde \texttt{E2\_Clientes.py}. La semilla se fija con la variable \texttt{seed} en \texttt{E2\_Ejecucion\_Parte1.py}. El registro detallado de eventos se habilita o deshabilita con el parámetro \texttt{debug (True/False)}: con \texttt{debug=True} el log incluye la línea temporal completa de eventos, y con \texttt{debug=False} el archivo conserva únicamente el resumen de estadísticas finales. Para ejecutar múltiples réplicas con semillas distintas se utiliza la función \texttt{correr\_replicas} de \texttt{E2\_Validar.py} (ver Partes 2 y 3), que instancia un objeto \texttt{Operacion\_Supermercado} nuevo por réplica.
+\end{reflexion}
+
+En cuanto a la metodología, cada cliente se modela como un proceso de SimPy, generado por dos procesos de llegada independientes (clientes normales y preferenciales) que reproducen el proceso de Poisson no homogéneo definido por los bloques horarios definidos en la Tabla 3 del enunciado. Cada sector se representa como un recurso (\texttt{simpy.Resource}) con capacidad $C_s$ y cola FIFO, mientras que las balanzas de Verdulería y Panadería son recursos de $b_s$ unidades que el cliente ocupa sin liberar el cupo del sector. El inventario de cada sector se modela como un contenedor (\texttt{simpy.Container}) inicializado en su stock máximo $K_s$. Las cajas de autoservicio se modelan como un único recurso FIFO de capacidad 4, y las cajas normales y la preferencial como recursos con prioridad (\texttt{PriorityResource}) que anteponen a los clientes preferenciales. La reposición se implementa como un proceso periódico que revisa cada sector cada 30 minutos entre las 09:30 y las 20:30, generando una orden (atendida por una cola FIFO de dos reponedores) cuando el inventario cae al 70\% o menos, y reponiendo $\lceil K_s \cdot Q \rceil$ unidades.
+
+Respecto a la recolección de datos, el promedio de productos por sector se obtiene por integración temporal: cada vez que cambia el nivel de un contenedor se acumula el área $\text{nivel} \cdot \Delta t$, y al cierre se divide por los 720 minutos de operación, ignorando lo ocurrido después de las 21:00. Los tiempos de espera (en sectores, balanzas y cajas) y de permanencia por tipo de cliente se acumulan en contadores y se promedian sobre la cantidad de clientes correspondiente. El archivo de log registra, con marca de tiempo, los eventos clave del día: llegadas de clientes, ingreso o rechazo por capacidad (con la ocupación y la cola del recurso), recorrido entre sectores, compras y descuento de inventario, uso de balanza, elección y atención en caja, creación y atención de órdenes de reposición, y salida de cada cliente.
+
+La modelación del problema se encuentra disponible en el script de python  \texttt{E2\_Parte1.py}. En dicho documento, se pueden visualizar una serie de comentarios que acompañan la modelación del problema tratado. Es importante mencionar que, tal como se menciona en el documento, la variable \texttt{debug (True/False)} se puede modificar para visualizar el proceso detallado del ejercicio. De todas formas, se adjunta junto al presente documento el archivo \texttt{log\_simulacion\_propia.txt} donde se pueden visualizar la línea temporal de los procedimientos simulados. En su parte final se insertan las mismas estadísticas que en \texttt{log\_de\_muestra.txt} (estos resultados se mostrarán independientemente del valor de \texttt{debug (True/False)}. También se presentan a continuación:
+
+\begin{verbatim}
+	Estadísticas de la simulación
+	
+	=== Registro Simulación del Supermercado Estocástico con seed 7 ===
+	
+	--- SET I DE ESTADÍSTICAS ---
+	
+	Clientes normales por hora :[
+								35, 47, 64, 88, 107, 82, 46, 57, 105, 154, 141, 113
+								] = 1039
+	Clientes preferenciales por hora : [
+										16, 21, 24, 11, 11, 11, 7, 15, 14, 12, 10, 4
+										] = 156
+	
+	Productos comprados en Verdulería : 3605
+	Productos comprados en Panadería : 1955
+	Productos comprados en Almacén : 13443
+	Productos comprados en Refrigerados : 4920
+	
+	Clientes que fueron a Verdurería : 898
+	Clientes que fueron a Panadería : 702
+	Clientes que fueron a Almacén : 1125
+	Clientes que fueron a Refrigerados : 802
+	Clientes que fueron a Cajas Directamente (Almacén express) : 0
+	Clientes que fueron a Almacén (se cuentan los express) : 1125
+	
+	Clientes que ocuparon caja Autoservicio : 679
+	Clientes que ocuparon caja Normal : 390
+	Clientes que ocuparon caja Preferente : 126
+	
+	--- SET II DE ESTADÍSTICAS ---
+	
+	Utilidad = Ventas del día - Costos Operativos del día : 13348137.25 - 468300.00 
+															= 12879837.25
+	
+	Promedio productos Verdurería : 1087.16
+	Promedio productos Panadería : 611.50
+	Promedio productos Almacén : 8365.24
+	Promedio productos Refrigerados : 2167.74
+	
+	Tiempo espera promedio (min) en Verdulería : 1.49
+	Tiempo espera promedio (min) en Panadería : 0.06
+	Tiempo espera promedio (min) en Almacén : 0.00
+	Tiempo espera promedio (min) en Refrigerados : 0.01
+	
+	Tiempo espera promedio (min) en balanza de Verdulería : 0.52
+	Tiempo espera promedio (min) en balanza de Panadería : 0.23
+	
+	Tiempo espera promedio (min) en caja Autoservicio : 6.35
+	Tiempo espera promedio (min) en caja Normal : 10.89
+	Tiempo espera promedio (min) en caja Preferencial : 11.04
+	Tiempo permanencia (min) clientes Normal : 49.43
+	Tiempo permanencia (min) clientes Preferente : 42.16
+\end{verbatim}
+
+\section*{Parte 2}
+\addcontentsline{toc}{section}{Parte 2}
+\begin{reflexion}
+	Para reproducir los resultados, ejecutar \texttt{python E2\_Validar.py}. El número de réplicas se controla con la constante \texttt{N\_REPLICAS = 200} al inicio del archivo, y la semilla maestra con \texttt{SEMILLA\_MAESTRA = 7}
+\end{reflexion}
+
+Tal como se solicita, se utiliza un Test de U-Mann-Whitney para validar si es que la simulación del supermercado se condice con la realidad. Igualmente se escogió el test de Welch para comparar esto mismo con un método de intervalos de confianza.
+
+Se usaron 200 réplicas del simulador para igualar el tamaño de la muestra real, lo que maximiza la potencia estadística de ambos tests. Las réplicas se generan mediante la función \texttt{correr\_replicas}en \texttt{E2\_Validar.py}, que instancia un objeto \texttt{Operacion\_Supermercado} por réplica, cada uno con su propia semilla aleatoria derivada de una semilla maestra.
+
+\subsection*{Inciso a}
+\addcontentsline{toc}{subsection}{Inciso a}
+
+A continuación se presentan los histogramas respectivos a cada una de las 16 métricas de interés del supermercado.
+
+% --- Figura 1/4 ---
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{HV1.png}
+	\caption{Validación del modelo (1/4): Comparación de las distribuciones reales vs. simuladas para la utilidad del sistema y el promedio de productos en Almacén, Verdulería y Panadería.}
+	\label{fig:hist_val_1}
+\end{figure}
+
+Como se puede ver en los gráficos resumidos en la figura \ref{fig:hist_val_1}, la distribución de la utilidad se asemeja mucho a la distribución de la utilidad real \footnote{Cuando se dice \textbf{real} se hace referencia a la distribución que provee el archivo \texttt{validar\_supermercado.csv}}, lo mismo sucede con el promedio de los productos en verduleria. Sin embargo, el promedio de productos en el almacén simulado es lo suficientemente diferente para que pensemos que no distribuye igual que la distribución real de los datos, en especifico la simulación sobrestima consistentemente el promedio de productos. Al igual que el promedio de los productos del almacén, sucede que el promedio de productos en panadería simulado no se condice con su contraparte (real), aunque en esta métrica se subestima a diferencia de los productos del almacén.
+
+% --- Figura 2/4 ---
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{HV2.png}
+	\caption{Validación del modelo (2/4): Comparación de las distribuciones para el promedio de productos en Refrigerados y los tiempos de espera en Almacén, Verdulería y Panadería.}
+	\label{fig:hist_val_2}
+\end{figure}
+
+Acá a diferencia de los gráficos anteriores no se logra ver una discrepancia muy grande entre las distribuciones simuladas con las distribuciones reales (\ref{fig:hist_val_2}). Los gráficos presentados en esta figura son los correspondientes a el promedio de productos refrigerados, tiempo de espera promedio en el almacén, tiempo de espera promedio en la verdulería y tiempo de espera promedio en la panadería.
+
+% --- Figura 3/4 ---
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{HV3.png}
+	\caption{Validación del modelo (3/4): Comparación de las distribuciones para el tiempo de espera en Refrigerados, tiempos de uso de balanza (Verdulería y Panadería) y el tiempo en caja de Autoservicio.}
+	\label{fig:hist_val_3}
+\end{figure}
+
+Acá (\ref{fig:hist_val_3}) igualmente que en los gráficos anteriores (\ref{fig:hist_val_2}) no se logra ver una discrepancia muy grande entre las distribuciones simuladas con las distribuciones reales. Los gráficos presentados en esta figura son los correspondientes a el tiempo promedio de espera en el área de productos refrigerados, tiempo promedio en la balanza de la Verdulería, tiempo de espera promedio en la balanza de la panadería y tiempo de espera promedio en la caja de autoservicio.
+
+% --- Figura 4/4 ---
+\begin{figure}[H]
+	\centering
+	\includegraphics[width=0.6\textwidth]{HV4.png}
+	\caption{Validación del modelo (4/4): Comparación de las distribuciones para los tiempos en cajas (Normal y Preferencial) y los tiempos totales de permanencia por tipo de cliente.}
+	\label{fig:hist_val_4}
+\end{figure}
+
+Por inspección acá tampoco es tan claro si es que las distribuciones son estadísticamente diferentes. Los gráficos presentados en esta figura (\ref{fig:hist_val_4}) son los correspondientes a el tiempo promedio en la caja normal, tiempo promedio en la caja preferencial, tiempo de permanencia de clientes normales y tiempo de permanencia de clientes preferenciales.
+
+
+\subsection*{Inciso b}
+\addcontentsline{toc}{subsection}{Inciso b}
+A continuación se presenta la tabla que resume los valores del \textbf{Test U de Mann-Whitney} y \textbf{Método de Welch} realizados \ref{tab:validacion_resultados_actualizados}.
+
+Realizados los tests correspondientes de U-Mann-Whitney y Welch para cada métrica (considerando que validamos o no rechazamos el primero cuando el p value es al menos 0.05 y consideramos válido el segundo cuando el 0 está incluido en el IC), podemos concluir lo siguiente de las 200 réplicas:
+
+% [Cambio] Se corrige redacción (oración rota) y se agrega una observación del
+% modelo: la utilidad valida aun sorteando U_s por sector y no por ítem, lo que
+% justifica empíricamente esa simplificación del código.
+
+Para la Utilidad del Sistema se obtuvo un valor p de 0.3374 y un intervalo de confianza de [-32771,92, 120480,08], por lo que, dado el criterio mencionado anteriormente, podemos decir que el modelo es muy válido. Si bien el modelo se aprueba con holgura, las posibles falencias en la representación de la realidad podrían deberse a la fidelidad de los datos de \texttt{validar\_supermercado.csv}, a errores en su registro, o a fenómenos no modelados como mermas o robos. Cabe destacar, además, que la utilidad valida pese a que en nuestro modelo la utilidad unitaria $U_s$ se sortea una sola vez por sector (y no por ítem individual); esto indica que dicha simplificación no introduce un sesgo detectable en la métrica financiera principal.
+
+% [Cambio] Se reemplaza la atribución de los fallos a "aleatoriedad/errores de la
+% IA" por un análisis del lado del modelo: se identifica el patrón direccional de
+% los sesgos (Almacén sobreestima; Verdulería y Panadería subestiman) y se explica
+% por la dinámica de reposición (contención de los 2 reponedores + arranque a stock
+% máximo). Se conservan los errores de datos como factor secundario.
+
+\begin{table}[htbp]
+	\centering
+	\caption{Resultados de Validación: Test U de Mann-Whitney e Intervalos de Confianza de Welch (Nivel de significancia $\alpha=0.05$)}
+	\label{tab:validacion_resultados_actualizados}
+	\resizebox{\textwidth}{!}{%
+	\begin{tabular}{@{} l c c c c @{}}
+		\toprule
+		\multirow{2}{*}{\textbf{Métrica evaluada}} & \multicolumn{2}{c}{\textbf{Test U de Mann-Whitney}} & \multicolumn{2}{c}{\textbf{IC de Welch (95\%)}} \\
+		\cmidrule(lr){2-3} \cmidrule(l){4-5}
+		& \textbf{Valor $p$} & \textbf{Decisión ($H_0$)} & \textbf{Intervalo ($\hat{\zeta}$)} & \textbf{Decisión (0 $\in$ IC?)} \\
+		\midrule
+		
+		\textbf{Utilidad del Sistema} & 0.3374 & No se rechaza & $[-32771.92, 120480.08]$ & Válido \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{Promedio de productos por sector}} \\
+		\midrule
+		Almacén & 0.0000 & Se rechaza & $[-372.45, -258.74]$ & Inválido \\
+		Verdulería & 0.0214 & Se rechaza & $[2.00, 43.98]$ & Inválido \\
+		Panadería & 0.0000 & Se rechaza & $[19.77, 44.02]$ & Inválido \\
+		Refrigerados & 0.6939 & No se rechaza & $[-32.38, 22.08]$ & Válido \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{Tiempo de espera por sector (minutos)}} \\
+		\midrule
+		Almacén & 0.0396 & Se rechaza & $[-0.0034, 0.0024]$ & Válido \\
+		Verdurería & 0.1869 & No se rechaza & $[-0.0657, 0.0895]$ & Válido \\
+		Panadería & 0.0918 & No se rechaza & $[-0.0074, 0.0452]$ & Válido \\
+		Refrigerados & 0.5972 & No se rechaza & $[-0.0253, 0.0225]$ & Válido \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{Tiempo de uso de balanza (minutos)}} \\
+		\midrule
+		Verdurería & 0.2145 & No se rechaza & $[-0.0064, 0.0209]$ & Válido \\
+		Panadería & 0.5110 & No se rechaza & $[-0.0169, 0.0058]$ & Válido \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{Tiempo de espera en cajas (minutos)}} \\
+		\midrule
+		Autoservicio & 0.0022 & Se rechaza & $[-0.8148, -0.1948]$ & Inválido \\
+		Normal & 0.1117 & No se rechaza & $[-0.1281, 1.0524]$ & Válido \\
+		Preferencial & 0.1643 & No se rechaza & $[-0.1813, 1.1685]$ & Válido \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{Tiempo de permanencia en el supermercado (minutos)}} \\
+		\midrule
+		Normal & 0.6485 & No se rechaza & $[-0.4400, 0.6407]$ & Válido \\
+		Preferencial & 0.9359 & No se rechaza & $[-0.2674, 0.2929]$ & Válido \\
+		\bottomrule
+	\end{tabular}
+	}
+\end{table}
+
+
+Respecto al Promedio de productos por sector tenemos que para Almacén, Verdulería y Panadería se rechaza el modelo, mientras que se aprueba para Refrigerados. Esto se debe a que en los primeros tres se obtiene un p value de 0, 0.0214 y 0, y unos IC de [-372,45, -258,74], [2,00, 43,98] y [19,77, 44,02], respectivamente, es decir, el p value es menor a 0.05 y el IC no contiene al 0. De acá podemos destacar que algunos modelos se rechazan más que otros, siendo los más rechazados Almacén y Panadería ya que el p value de 0 nos indica un pésimo desempeño y los intervalos están lejos de contener al 0, mientras que Verdulería si bien rechazado está más cerca de ser aceptado. Por otro lado, Refrigerados sí logra ser correctamente validado, ya que con un p value de 0.6939 y un intervalo de [-32,38, 22,08] se supera con creces el requerimiento de 0.05 y el 0 queda evidentemente dentro del IC. Al contrario de la Utilidad, aquí se hacen más evidentes las falencias del modelo al fallar 3 de los 4 sectores, y resulta clave la \emph{dirección} de los sesgos: el IC de Almacén es negativo, por lo que la simulación \emph{sobreestima} su inventario promedio, mientras que los de Verdulería y Panadería son positivos, indicando que los \emph{subestima}. Que el signo dependa del tamaño del sector apunta a una falencia en el balance consumo-reposición de nuestro modelo, más que a un error de los datos: con solo dos reponedores compartidos y una reposición media de $\lceil K_s\cdot 0{,}25\cdot\text{Beta}(2,5)\rceil \approx 7\%$ de la capacidad, los sectores de menor capacidad (Panadería, $K_s=1200$) tienden a quedar bajo el umbral cuando hay contención por los reponedores, lo que explicaría su subestimación; en cambio, Almacén ($K_s=12000$) parte a stock máximo y tarda gran parte de la mañana en bajar del 70\%, de modo que ese tramo inicial de inventario alto infla su promedio temporal y explicaría la sobreestimación. No descartamos factores del lado de los datos reales (errores en el conteo automatizado o mermas no modeladas), pero la coherencia del patrón según el tamaño del sector señala principalmente nuestra dinámica de reposición. Refrigerados, con $p=0{,}6939$ e IC $[-32{,}38,\,22{,}08]$, sí valida con holgura.
+
+% [Cambio] Se corrige el error numérico (0.104 -> 0.0104) y se aclara que p<0.05
+% implica rechazo. Se agrega que la métrica tiene muchos empates y que el test U
+% manual no los corrige, lo que respalda que el rechazo es marginal.
+
+Para el Tiempo de Espera por sector ocurre lo contrario al caso anterior: rechazamos 1 de los 4 modelos, en concreto, se rechaza Almacén dado que se obtuvo un p value de 0.0396 y un IC de [-0,0034, 0,0024]. Como puede verse, Welch lo considera válido (IC muy pequeño en torno al 0), pero el Test U lo rechaza por un margen estrecho, ya que su $p=0{,}0396$ queda apenas $0{,}0104$ bajo el umbral de $0{,}05$. Concluimos que el modelo, si bien rechazado por Mann-Whitney, está al límite de ser validado. Conviene notar que esta métrica toma valores muy cercanos a cero y con muchos empates, condición en la que nuestra implementación manual del test U (que no corrige empates) pierde precisión; esto, junto con la necesidad de más datos reales, refuerza que el rechazo es marginal y no concluyente. Por otro lado los modelos de Verdulería, Panadería y Refrigerados son válidos dado que se obtiene un p value de 0.1869, 0.0918 y 0.5972, junto a un IC de [-0,0657, 0,0895], [-0,0074, 0,0452] y [-0,0253, 0,0225]. Como podrá notarse si bien los 3 son aprobados, el con mejor validación es Refrigerados con su p value de casi 0.6, en comparación a Panadería que si bien válido tiene un p value de aproximadamente 0,09, muy lejano a al obtenido en Refrigerados. Nótese además que Panadería tiene un IC que contiene al 0 por un margen muy pequeño, ya que el intervalo está desplazado hacia los positivos, con lo cual queda en duda qué ocurriría con este IC en caso que los datos entregados de la muestra del supermercado fueran otros. Hecho este análisis, una posible falencia del modelo Almacén es saber si tuvimos "mala suerte" con la aleatoriedad de los datos y el Test U lograría ser aprobado en caso de contar con otros datos, algo similar ocurre con Panadería pero para Welch debido al desplazamiento del intervalo a la derecha, y respecto a Verdulería y Refrigerados podríamos confiar plenamente en la validez del modelo a menos que en el supermercado hayan tenido problemas en las mediciones de los tiempos de espera.
+
+En cuanto a Tiempo de uso de Balanza, tenemos que en ambos casos, Verdulería y Panadería, el modelo es válido según las pruebas estadísticas realizadas, dado que los p value obtenidos son 0.2145 y 0.5110, con unos intervalos de confianza de [-0,0064, 0,0209] y [-0,0169, 0,0058]. Si bien ambos modelos son aprobados vemos que el de Panadería es aprobado con mayor certeza que Verdulería en cuanto a p value corresponde porque es más del doble, pero en términos del IC cabe destacar que si bien ambos modelos concentran el 0, el modelo de Verdulería presenta este valor más centrado en el intervalo en comparación a Panadería. Por otro lado, en términos de las posibles falencias de los modelos presentados, podríamos pensar en errores de la toma de datos reales, sesgos debido a factores aleatorios por la muestra presentada, errores en supuestos de simplificación de la realidad al considerar en nuestro modelo que el tiempo de uso de balanza es independiente al tipo de cliente, pero de todas maneras podemos estar bastante seguros de nuestros resultados por los increíbles resultados que presentan los p value.
+
+% [Cambio] Se agrega la dirección del sesgo (la simulación sobreestima la espera de
+% autoservicio) y, dado que las otras dos cajas sí validan, se acota la falencia al
+% modelado específico de la cola de autoservicio en lugar de atribuirla a los datos.
+
+
+Para el Tiempo de espera en cajas, notamos de nuestro análisis que se rechaza el modelo de las cajas de autoservicio, mientras que aprobamos los modelos de cajas normales y preferenciales. Esto lo vemos en que para autoservicio se obtiene un p value de 0.0022, muy por debajo del 0.05 necesario para no rechazar el test estadístico de Mann-Whitney, mientras que para el test de intervalo de confianza obtenemos [-0,8148, -0,1948], es decir, un intervalo inválido al estar lejos de contener el 0. El signo negativo del intervalo indica que la simulación \emph{sobreestima} la espera en autoservicio frente a los datos reales. Como las cajas normal y preferencial sí validan, la discrepancia está localizada en autoservicio, lo que sugiere que el origen está en cómo modelamos su congestión específica (una única cola FIFO sobre las 4 cajas y la regla de elección que divide su cola por 3 o por 2), más que en un error global del sistema; este es el principal punto a revisar para esta métrica. Por otro lado, los modelos de caja normal y preferencial obtienen un p value de 0.1117 y 0.1643, valores que si bien pequeños en comparación a los obtenidos en algunas de las otras métricas tratadas, de todas maneras duplican y triplican, respectivamente, el valor de 0.05 necesario. En cuanto al IC obtenemos [-0,1281, 1,0524] y [-0,1813, 1,1685], donde ambos intervalos contienen el 0 por lo que ambos modelos son aprobados según este test. Usando el mismo criterio utilizado hasta el momento, dado que ambos test son aprobados para cada métrica, entonces ambos modelos son aprobados. Como comentario adicional podemos mencionar que si bien obtuvimos IC válidos para aprobar el test, de todas maneras notamos una asimetría notoria hacia los positivos. Por otro lado, en cuanto a las posibles falencias de los modelos podríamos pensar en la aleatoriedad involucrada en los datos utilizados para validar el modelo, por lo que quizás sea necesaria más información del supermercado real para obtener análisis más precisos, y debe tenerse en cuenta que siempre existe posibilidad en errores de medición de los tiempos de espera, pero de todas maneras dado que ambos test fueron pasados con un margen considerable estas preocupaciones son más bien menores. 
+
+Por último, para las métricas Tiempo de permanencia en el supermercado, obtenemos buenos resultados: ambos modelos son válidos. En concreto, para Normal y Preferencial obtenemos unos pvalue de 0.6485 y 0.9359, valores extraordinarios teniendo en cuenta que aprobamos con un valor de 0.05, y obtenemos unos IC de [-0,4400, 0,6407] y [-0,2674, 0,2929], es decir intervalos que contienen el 0. Como puede notarse los resultados obtenidos en este inciso son destacables, especialmente el del modelo de los clientes preferenciales por lo inusualmente alto de su valor, lo que nos indica que el modelo se corresponde en gran manera con la realidad, o mejor dicho, con los datos que poseemos de ella, mientras que por otro lado el IC nos permite sacar conclusiones similares, donde [-0,2674, 0,2929] es casi simétrico respecto al 0. En términos de posibles falencias, no es extraño preguntarse si lo alto de nuestros valores se debe a errores que hagan que intencionalmente se obtenga rectitud con los datos obtenidos debido a un sobre ajuste del sistema, pero dada la aleatoriedad involucrada y el minucioso procedimiento detallado en el código confiamos en los resultados obtenidos, más aún por la simplicidad de la obtención de esta métrica, pero de todas maneras siempre queda espacio a errores en tomas de datos, como por ejemplo en la toma de los tiempos o en la clasificación de a un cliente como normal o preferencial.
+
+Dado todo el análisis anterior podemos ver que se lograron validar 11 de las 16 métricas propuestas, lo cual demuestra que si bien no perfecto, nuestro esquema planteado logra responder a gran parte de los intereses solicitados del problema.
+
+
+\section*{Parte 3}
+\addcontentsline{toc}{section}{Parte 3}
+\begin{reflexion}
+	Para reproducir los resultados, ejecutar \texttt{python E2\_Parte3.py}. El número de réplicas se controla con la constante \texttt{N\_REPLICAS = 200} al inicio del archivo, y la semilla maestra con \texttt{SEMILLA\_MAESTRA = 7}
+\end{reflexion}
+
+\subsection*{Inciso a}
+\addcontentsline{toc}{subsection}{Inciso a}
+
+Como bien se indica en el enunciado, en esta parte de la tarea deseamos analizar el output de la simulación para un periodo de un día, en concreto en este inciso detallaremos los estimadores e intervalos de confianza para algunas métricas que trataremos a continuación.
+
+% --- Tabla 1: Métricas Operacionales ---
+\begin{table}[H]
+	\centering
+	\caption{Análisis de Output Actualizado: Métricas Operacionales del Supermercado (N=200 réplicas)}
+	\label{tab:output_operacional_actualizado}
+	\begin{tabular}{@{} l S[table-format=4.4] S[table-format=4.4] S[table-format=4.4] S[table-format=2.4] @{}}
+		\toprule
+		\textbf{Métrica} & {\textbf{Estimador}} & {\textbf{IC inf 95\%}} & {\textbf{IC sup 95\%}} & {\textbf{Semiancho}} \\
+		\midrule
+		
+		\multicolumn{5}{@{}l}{\textbf{i) Promedio de productos en estantería por sector [ítems]}} \\
+		\midrule
+		Almacén & 8833.8658 & 8800.2550 & 8867.4767 & 33.6109 \\
+		Verdurería & 964.0026 & 949.6433 & 978.3620 & 14.3594 \\
+		Panadería & 707.5911 & 699.7071 & 715.4750 & 7.8839 \\
+		Refrigerados & 2290.3670 & 2270.5957 & 2310.1382 & 19.7713 \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{ii) Tiempo promedio de espera en sectores [minutos]}} \\
+		\midrule
+		Almacén & 0.0050 & 0.0030 & 0.0070 & 0.0020 \\
+		Verdurería & 0.3478 & 0.2880 & 0.4076 & 0.0598 \\
+		Panadería & 0.1206 & 0.1031 & 0.1382 & 0.0175 \\
+		Refrigerados & 0.1123 & 0.0955 & 0.1292 & 0.0169 \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{ii) Tiempo promedio de espera en balanzas [minutos]}} \\
+		\midrule
+		Verdurería & 0.2644 & 0.2544 & 0.2744 & 0.0100 \\
+		Panadería & 0.2534 & 0.2454 & 0.2614 & 0.0080 \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{ii) Tiempo promedio de espera en cajas [minutos]}} \\
+		\midrule
+		Autoservicio & 4.3152 & 4.0915 & 4.5390 & 0.2238 \\
+		Normal & 7.9520 & 7.5224 & 8.3816 & 0.4296 \\
+		Preferencial & 8.7214 & 8.2422 & 9.2006 & 0.4792 \\
+		
+		\midrule
+		\multicolumn{5}{@{}l}{\textbf{iii) Tiempo promedio de permanencia por tipo de cliente [minutos]}} \\
+		\midrule
+		Normal & 45.7981 & 45.4033 & 46.1929 & 0.3948 \\
+		Preferencial & 43.3979 & 43.1952 & 43.6005 & 0.2027 \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+
+% --- Tabla 2: Métricas Financieras ---
+\begin{table}[H]
+	\centering
+	\caption{Análisis de Output Actualizado: Utilidad del Supermercado en Pesos Chilenos (N=200 réplicas)}
+	\label{tab:output_utilidad_actualizado}
+	\begin{tabular}{@{} l S[table-format=8.2] S[table-format=8.2] S[table-format=8.2] @{}}
+		\toprule
+		\textbf{Métrica} & {\textbf{Estimador (\$)}} & {\textbf{IC inf 95\%}} & {\textbf{IC sup 95\%}} \\
+		\midrule
+		\multicolumn{4}{@{}l}{\textbf{iv) Percentiles de la utilidad}} \\
+		\midrule
+		P25 (Percentil 25) & 11743607.42 & 11659190.03 & 11829683.73 \\
+		P50 (Mediana) & 12034667.55 & 11989164.97 & 12106366.47 \\
+		P75 (Percentil 75) & 12302330.85 & 12214377.90 & 12369713.48 \\
+		\midrule
+		\multicolumn{4}{@{}l}{\textbf{Estadísticas Descriptivas Globales}} \\
+		\midrule
+		Media & 12034666.50 & 11980934.38 & 12088398.62 \\
+		Desviación Estándar & 385346.71 & {--} & {--} \\
+		Mínimo & 10953339.70 & {--} & {--} \\
+		Máximo & 13508690.69 & {--} & {--} \\
+		\bottomrule
+	\end{tabular}
+\end{table}
+
+En primer lugar veremos el Promedio de productos por sector, donde para Almacén, Verdulería, Panadería y Refrigerados se obtuvo un Estimador de 8833,8658; 964,0026; 707,5911 y 2290,3670, con unos intervalos de confianza de [8800,2550, 8867,4767], [949,6433, 978,3620], [699,7071, 715,4750] y [2270,5957, 2310,1382], respectivamente. De estos resultados vemos que los intervalos tienen un Semiancho de 33,6109; 14,3594; 7,8839 y 19,7713, donde porcentualmente estos corresponden a un $0{,}3805\%$, $1{,}4896\%$, $1{,}1142\%$, $0{,}8632\%$, respecto del estimador
+
+En segundo lugar veremos el Tiempo promedio de espera en sectores, donde para Almacén, Verdulería, Panadería y Refrigerados se obtuvo un Estimador de 0,0050; 0,3478; 0,1206 y 0,1123, con unos intervalos de confianza de [0,0030, 0,0070], [0,2880, 0,4076], [0,1031, 0,1382] y [0,0955, 0,1292], respectivamente. De estos resultados vemos que los intervalos tienen un Semiancho de 0,0020; 0,0598; 0,0175 y 0,0169, donde porcentualmente estos corresponden a un $40{,}0000\%$, $17{,}1938\%$, $14{,}5108\%$, $15{,}0490\%$, respecto del estimador. Por otro lado, vemos que para Tiempo promedio de espera en balanzas, de Verdulería y Panadería se obtuvo un Estimador de 0,2644 y 0,2534, con unos intervalos de confianza de [0,2544, 0,2744] y [0,2454, 0,2614], respectivamente. Haciendo el mismo análisis que hemos hecho anteriormente vemos para estos resultados que los intervalos tienen un Semiancho de 0,0100 y 0,0080, donde porcentualmente estos corresponden a un $3{,}7821\%$ y $3{,}1571\%$, respecto del estimador. Además, veremos que en el Tiempo promedio de espera en cajas para Autoservicio, Normal y Preferencial se obtuvo un Estimador de 4,3152; 7,9520 y 8,7214, con unos intervalos de confianza de [4,0915, 4,5390], [7,5224, 8,3816] y [8,2422, 9,2006], respectivamente. De estos resultados vemos que los intervalos tienen un Semiancho de 0,2238; 0,4296 y 0,4792, donde porcentualmente estos corresponden a un $5{,}1863\%$, $5{,}4024\%$ y $5{,}4945\%$, respecto del estimador.
+
+
+En tercer lugar, para el Tiempo promedio de permanencia por tipo de cliente tenemos un Estimador de 45,7981 y 43,3979 para cliente Normal y Preferencial, con unos intervalos de confianza de [45,4033, 46,1929] y [43,1952, 43,6005], respectivamente. De estos resultados vemos que los intervalos tienen un Semiancho de 0,3948 y 0,2027, donde porcentualmente estos corresponden a un $0{,}8620\%$ y $0{,}4671\%$, respecto del estimador.
+
+
+Por último, para la Utilidad del Supermercado en Pesos Chilenos, analizamos percentiles 25, 50 y 75. Para el P25 se obtuvo un estimador de 11.743.607,42, con un IC de [11.659.190,03; 11.829.683,73], para P50 (Mediana) un estimador de 12.034.667,55 con un IC de [11.989.164,97; 12.106.366,47], y para P75 se tiene 12.302.330,85 y [12.214.377,90; 12.369.713,48], con lo cual podemos calcular un Semiancho de 85.246,85; 58.600,75 y 77.667,79, que representa el $0{,}7259\%$, $0{,}4869\%$ y $0{,}6313\%$ respecto del estimador. Además se analizó la Media, donde se obtuvo un estimador de 12.034.666,50 y un IC de [11.980.934,38; 12.088.398,62], con lo cual tenemos un Semiancho de 53.732,12 que corresponde a un $0{,}4465\%$ respecto del estimador. También se calculó los estimadores de la Desviación Estándar, Mínimo y Máximo, para los que se obtuvo unos valores de 385.346,71; 10.953.339,70 y 13.508.690,69 respectivamente.
+
+\subsection*{Inciso b}
+\addcontentsline{toc}{subsection}{Inciso b}
+% [Cambio] Se agrega la dimensión de servicio (esperas en caja y saturación de
+% la caja preferencial), anclada en los estimadores de la Parte 3a y en la Parte 1,
+% para responder la pregunta de forma balanceada como pide el enunciado.
+
+Dados los resultados descritos previamente podemos decir que el funcionamiento actual del supermercado es bueno dado que el sistema no solo no genera pérdidas sino, por el contrario, tiene grandes beneficios, como puede verse en la utilidad diaria promedio de 12.034.666,50 pesos chilenos, es decir, esto es lo que gana considerando la utilidad por productos vendidos, los sueldos de los empleados y el pago de minutos extra. Analizado solo el promedio todavía podría quedar en duda si hay días con pérdidas, pero podemos comprobar que esto no ocurre ya que se tiene registro de un mínimo de utilidad diaria de 10.953.339,70, lo cual indica que en el peor de los escenarios registrado de todas maneras se obtienen beneficios. Ahora bien, una evaluación completa debe equilibrar este excelente desempeño económico con la calidad de servicio. En ese plano el sistema funciona muy bien dentro de las secciones y balanzas (esperas bajo los 30 segundos), pero presenta cuellos de botella concentrados en las cajas: las esperas de las cajas Normal (7,95 min) y Preferencial (8,72 min) son del orden del doble que la de autoservicio, y la única caja preferencial tiende a saturarse: en la réplica ilustrativa de la Parte 1 alcanzó 11 min de espera y obligó a operar cerca de 86 minutos después del cierre, con el consiguiente pago de horas extra. Es sobre estos puntos donde se concentran las siguientes hipótesis de mejora.
+
+% [Cambio] Se ancla la hipótesis en los datos para que no parezca contradecir el
+% buen desempeño de autoservicio, sino apoyarse en él: si la caja más eficiente y
+% más usada casi no requiere intervención, su personal de apoyo podría estar
+% subutilizado.
+
+En cuanto a qué se podría mejorar para aumentar los ingresos y el servicio al cliente podríamos pensar en distintas alternativas. Una de ellas sería eliminar del sistema los empleados de las cajas de autoservicio ya que el pago de estos sueldos podría representar mayor al beneficio aportado por estos. Esta hipótesis se apoya, paradójicamente, en el buen desempeño de autoservicio: es la caja con menor espera (4,32 min) y la que atiende a más clientes, y la validación de la Parte 2 mostró que en la realidad la espera es incluso menor que la simulada. Ese buen funcionamiento sugiere que la intervención de los empleados de apoyo es poco frecuente y, por tanto, que su costo podría no estar justificado. Si bien el sistema de las cajas de autoservicio no es en su totalidad autónomo por problemas específicos que puedan surgir durante la jornada como podría ser errores en el escaneo de algunos productos, la mayor parte del tiempo funcionan bien sin mayor problema dado que esta caja suele ser preferida por gente que ya la ha usado previamente y por lo tanto ya saben usarla. Por lo tanto, sería interesante recopilar datos como el porcentaje de los clientes que realmente necesitan la ayuda de los empleados para poder realizar correctamente la compra y la utilidad que estas compras generan al supermercado, de tal manera que sea posible evaluar las pérdidas efectuadas por la ausencia de estos empleados en comparación a los costos en sueldos que estos implican. Esta propuesta se enfoca principalmente desde un enfoque que busca optimizar la utilidad de la empresa, pero deja un poco de lado la calidad del servicio al cliente al empeorar la experiencia de aquellos que utilicen las cajas de servicio automático pero requieran la ayuda de los empleados para solicitudes concretas. En todo caso, mientras se lleve un buen registro de cada ítem no debería haber problemas de este estilo, que suelen ser lo más frecuentes que requieran de estos empleados. 
+
+Por otro lado, si nos fijamos en los estimadores de los distintos tiempos de espera de nuestro sistema, podemos notar que, por ejemplo, tanto para Tiempo promedio de espera en sectores como para Tiempo promedio de espera en balanzas no se alcanzan esperas de ni siquiera 30 segundos, de lo cual concluimos que el supermercado tiene un buen funcionamiento en este aspecto del servicio al cliente sin comprometer con ello una necesidad de reformas que involucren costos adicionales. Aclarado lo anterior (que nos sirve para tener un punto de comparación), podemos ver que en Tiempo promedio de espera en cajas no tenemos resultados tan buenos como los anteriores, al tener para Autoservicio, Normal y Preferencial un estimador de 4,3152; 7,9520 y 8,7214 respectivamente, muy superiores a las esperas de menos de 30 segundos mencionadas anteriormente. Por ello, si se quisiera mejorar la experiencia de compra del usuario, podría ser una buena idea implementar cambios para reducir estas esperas, priorizando nuestros recursos en las cajas Normal y Preferencial ya que estas son las que presentan esperas de aproximadamente el doble que las de Autoservicio. Una posible implementación dado este contexto sería aumentar el número de cajas Normal y Preferencial para así disminuir los tiempos de espera, pero que estas no tengan empleados operando durante toda la jornada laboral sino solo en las horas con una mayor tasa de llegada de clientes como podría ser de 12:00 a 15:00 y de 18:00 a 21:00. De esta forma se lograría manejar los horarios donde probablemente se producen las esperas más largas, mejorando la calidad de servicio sin aumentar excesivamente los costos al no utilizar empleados de jornada completa, además de traer el beneficio de mejorar el desempeño del sistema en el último bloque horario de tal manera que los empleados no deban trabajar horas extras (o estas disminuyan) y con ello mejore la calidad de trabajo de los empleados y el supermercado deba pagar menos horas extra. Para evaluar si esta medida es factible y conveniente, deberían recolectarse datos de las horas de trabajo extra y consultar a los empleados sobre las repercusiones de esta, para así determinar si esta situación es efectivamente un problema para los empleados y de qué magnitud. Además, debería simularse el sistema en caso que se implemente esta medida para tener una idea del efecto que tendría su aplicación en los tiempos de espera. Adicionalmente, esto debería implementarse junto a capacitaciones para los empleados de tal manera que logren trabajar de manera eficaz y eficiente. Ha de tenerse en cuenta que esta medida busca principalmente mejorar la experiencia de los clientes durante la compra, dado que las personas no sienten o evalúan todos los tiempos durante la estadía en el supermercado por igual y suelen valorar con mayor peso los tiempos de espera en cola, es decir, tiempos en los que pasan sin hacer nada, en comparación a tiempos donde están haciendo algo como podría ser la selección de los productos. Por lo tanto, entendiendo que nuestra prioridad con esta medida es la calidad, el aumento de la utilidad del supermercado queda sujeto a segunda categoría, es decir, el proyecto podría realizarse pese a perjuicio económico, pero teniendo en cuenta que siempre se busca disminuir el gasto con tal que se cumpla el objetivo propuesto, como puede deducirse de nuestra intención de que el aumento del número de cajas no sea durante toda la jornada sino solo en horas punta.
+
+% [Cambio] Se reancla la hipótesis en el hallazgo cuantitativo de que la caja
+% preferencial es el recurso de caja más tensionado (mayor espera y causa
+% importante del sobretiempo), y se la distingue explícitamente de la Hipótesis 2:
+% esta actúa sobre la POLÍTICA DE ASIGNACIÓN, no sobre la capacidad.
+
+Por último, con el fin de mejorar la calidad del servicio de clientes normales, podríamos realizar un cambio en la dinámica en la cual funcionan las cajas. Esta propuesta nace del hallazgo de que la única caja preferencial es el recurso de caja más tensionado del sistema: registra la mayor espera promedio (8,72 min) y, como se vio en la Parte 1, su saturación contribuye de manera importante al sobretiempo al cierre. A diferencia de la hipótesis anterior, que actúa sobre la \emph{capacidad}, esta apunta a la \emph{política de asignación} de clientes a esa caja. Actualmente en las cajas preferenciales si bien se prioriza a los clientes preferenciales de todas maneras estas igual aceptan clientes normales, con lo cual podría ocurrir que uno de estos últimos escoja la caja preferencial al ser esta la más corta según el criterio establecido en el enunciado, pero una vez ya incorporado a la fila ocurra que con llegada de clientes preferenciales podría aumentar su tiempo en la cola. Por ello, buscando optimizar el sistema y eliminar este problema podríamos decir que la caja preferencial sea solo para clientes preferenciales. Dado esto, podríamos simular el sistema con este cambio integrado y ver los efectos que tendría para los clientes, y en caso de ver que la caja no está siendo utilizada en algunos momentos podríamos cambiar la restricción a que esta caja solo puede ser usada por clientes preferenciales a menos que no haya nadie utilizándola, o seguir iterando en caso de ser necesario. De esta manera a través de la simulación podríamos ir explorando las distintas alternativas hasta encontrar alguna que cumpla las condiciones solicitadas, por ello es importante que en cada iteración se vayan rescatando métricas del desempeño del sistema para ver cómo está siendo utilizado y encontrar espacios de mejora.
+
+
+\section*{Bibliografía y Uso de IA}
+\addcontentsline{toc}{section}{Bibliografía y Uso de IA}
+\textbf{Diego Bustos Lagos:} Para esta Tarea se utilizó el asistente de VSCode y Gemini AI para facilitar la programación.
+
+\textbf{Oliver Duarte López:} Para esta tarea se utilizó la herramienta de inteligencia artificial de Anthropic (Claude) para comentar y debuggear código correspondiente a las partes 2 y 3 de la entrega. Igualmente se utilizó para mejorar la redacción de ciertas partes del informe.
+
+\textbf{Andrés Mardones Whittle:} Para esta tarea se utilizó la herramienta Gemini para el cálculo del Semiancho de IC y porcentajes.
+
+
+
+\end{document}
